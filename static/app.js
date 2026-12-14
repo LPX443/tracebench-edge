@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = text => String(text ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const views = {ask:"设备问答", replay:"指令回放", evaluate:"检索评测", library:"资料库"};
+const views = {agent:"排障助手", ask:"设备问答", replay:"指令回放", evaluate:"检索评测", library:"资料库"};
 const modes = {bm25:"BM25", bge:"BGE 向量", hybrid:"混合检索"};
 const choices = [
  ["双超限报警","从正常状态切到 SET 27 60，为什么蜂鸣器只响三声？"],

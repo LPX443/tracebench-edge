@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .agent_api import routes
 from .answer import LOCAL_MODEL, ask
 from .device import replay
 from .embeddings import load_encoder
@@ -29,7 +30,7 @@ class Log(BaseModel):
 
 
 def create_app(library=None, encoder=None):
-    app = FastAPI(title="TraceBench", version="1.0.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="TraceBench", version="2.0.0", docs_url=None, redoc_url=None)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver", "[::1]"]
     )
@@ -38,6 +39,8 @@ def create_app(library=None, encoder=None):
     @lru_cache(maxsize=4)
     def get_index(key):
         return Index(library.get(key), encoder)
+
+    app.include_router(routes(library, lambda: get_index("device")))
 
     @app.middleware("http")
     async def same_origin(request: Request, call_next):

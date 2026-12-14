@@ -18,27 +18,42 @@ def build():
     serial = (ROOT / "samples/serial.txt").read_text("utf-8")
     values = {
         "info": {
-            "documents": [{"id": "device", "name": "环境监测设备手册", "n": len(NOTES)}],
+            "documents": [
+                {"id": "device", "name": "环境监测设备手册", "n": len(NOTES)}
+            ],
             "bge": True,
             "generator": None,
             "serial": serial,
         },
+        "scenarios": json.loads((ROOT / "reports/scenarios.json").read_text("utf8")),
+        "agentReport": json.loads((ROOT / "reports/agent.json").read_text("utf8")),
         "notes": NOTES,
         "weights": {term: index.bm25(term) for term in sorted(index.idf)},
         "replay": replay(serial),
         "reports": {split: measure(index, split) for split in ("dev", "test", "all")},
         "answers": [ask(index, q) for _, q in choices],
     }
-    safe = json.dumps(values, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    safe = json.dumps(values, ensure_ascii=False, separators=(",", ":")).replace(
+        "<", r"\u003c"
+    )
     html = read("index.html").replace(
-        '<link rel="stylesheet" href="/static/app.css">', "<style>" + read("app.css") + "</style>"
+        '<link rel="stylesheet" href="/static/app.css">',
+        "<style>" + read("app.css") + "</style>",
     )
     html = html.replace(
         '<script src="/static/app.js"></script>',
         f"<script>window.TRACE_DEMO={safe};</script><script>{read('preview.js')}</script><script>{js}</script>",
     )
     html = html.replace(
-        '<script src="/static/views.js"></script>', "<script>" + read("views.js") + "</script>"
+        '<script src="/static/views.js"></script>',
+        "<script>" + read("views.js") + "</script>",
+    )
+    html = html.replace(
+        '<link rel="stylesheet" href="/static/agent.css">',
+        "<style>" + read("agent.css") + "</style>",
+    ).replace(
+        '<script src="/static/agent.js"></script>',
+        "<script>" + read("agent.js") + "</script>",
     )
     (ROOT / "docs/demo.html").write_text(html, "utf-8")
 

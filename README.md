@@ -1,21 +1,41 @@
-# TraceBench · 设备问答与检索评测
+# TraceBench · 多工具设备排障 Agent
 
-**从一句“为什么只响三声？”追到手册依据、设备状态和漏检原因。**
+**光照指令从 `LIGHT 512` 改成 `LIGHT 1024`，为什么亮度还停在 5%？** 查询 E102，逐条查看指令和手册依据，最后决定是否把诊断转成工单。
 
-[**在线体验**](https://lpx443.github.io/tracebench-edge/) · [离线演示](https://github.com/LPX443/tracebench-edge/raw/refs/heads/main/docs/demo.html) · [逐题评测结果](reports/bge.json) · [指令回放示例](samples/serial.txt) · [复现实验](#复现实验)
+[**在线演示 · 10 个场景**](https://lpx443.github.io/tracebench-edge/#agent)　[单文件演示](https://github.com/LPX443/tracebench-edge/raw/refs/heads/main/docs/demo.html)　[逐题评测](reports/agent.json)　[快速启动](#本地运行)　[API 与设计](docs/agent.md)
 
-Local Chinese device QA with evidence retrieval, deterministic command replay and a reproducible evaluation suite. Python · FastAPI · SQLite · ONNX Runtime · JavaScript
+Python · FastAPI · SQLite · Qwen3 4B · llama.cpp · Function Calling · BGE · ONNX Runtime
 
-![输入 SET 27 60 后查看模拟设备、回答和引用](docs/images/ask.png)
+![E102 的日志、亮度状态、越界输入与两条手册依据](docs/images/agent.png)
 
-## 用一分钟看懂项目
+## 一分钟体验
 
-1. **设备问答**　输入 `SET 27 60 后灯是什么颜色，会响几次？`。两组灯均为红色，进入双超限时响三声。展开引用核对阈值、灯色和蜂鸣器规则。
-2. **指令回放**　连续输入两次 `SET 27 60`，观察第二次的鸣响次数。再输入 `LIGHT 512` 和 `LIGHT 1024`，检查无效命令是否保留 5% 的亮度。
-3. **检索评测**　选“仅看漏检”，打开 D02。混合检索找到了灯色和阈值，却漏掉蜂鸣器章节。设备计算模块把用到的规则和章节一起返回。
-4. **资料库**　在本地服务中上传自己的 TXT、Markdown 或文本型 PDF，切换到这份资料提问。自定义文档独立检索，不会套用内置设备的规则。
+1. **核对异常**　点上图对应页面右侧的两条 `LIGHT` 指令。512 对应 5%，1024 超出 0–1023 的允许范围，第二条指令无效。按 S7 保留上次设置，和 ADC 读取失败时采用 3% 的情况不同。
+2. **跟进问题**　打开 S3、S7 原文，对照建议。生成工单草稿，先取消一次，再确认创建并标记解决。静态演示仅在当前页面演练，刷新即清空。
+3. **看模型犯错**　在“Agent 评测”展开 A15。问题只说“刚才发的那串指令”，模型给出了用户没有发送的命令。校验层要求补充输入，避免把虚构的序列拿去回放。
+4. **本机多轮对话**　启动本地版，依次输入“上次报警持续多久？”、“编号 E104”、“生成工单草稿”。核对报警持续 4 秒后再提交。待确认草稿和工单保存在本机 SQLite。
 
-[单文件演示](docs/demo.html)保存了五个真实运行样例、一次指令回放和三组评测视图。打开后可切换问题、展开引用、筛选漏检、下载 JSON。自定义问题可直接使用浏览器 BM25，输入一组 SET 数字还可实时计算灯色与鸣响。完整的 BGE 检索、自定义指令回放、文档导入和重新评测需要启动 Python 服务。
+在线排障页面回放的是本机实测记录，支持交互查看每一步，浏览器不会运行 Qwen。任意问题、追加指令、会话恢复及持久工单需要本地服务。6 条日志与评测题均为合成样例，系统不操作真实硬件，也不向外部系统派单。
+
+## 工具执行与评测
+
+模型通过原生工具调用提出一个动作。服务端用 Pydantic 校验参数，核对事件编号、原始指令、顺序及上一轮上下文。日志查询会触发模拟回放和手册检索。亮度、鸣响与时长由状态机计算，模型根据证据提出核对建议。建议校验失败时显示规则建议。模型没有确认工单的工具。
+
+| 自建回归集 | Qwen3 4B 原始提案 | 加入参数、上下文与权限校验后 |
+| --- | ---: | ---: |
+| 动作选择正确 | 16 / 20 | 20 / 20 |
+| 工具和参数全部匹配 | 10 / 12 | 12 / 12 |
+
+[20 道单轮题](data/agent_cases.json)中，12 道需要参数，另 8 道应追问或说明范围。动作含查事件、回放、查手册、追问、超出范围。5 组多轮流程另行测试工单等功能。实测 20/20 道通过单轮任务检查，5/5 组通过多轮流程检查。[查看原始输出、耗时和失败样例](reports/agent.json)。
+
+任务完成要求最终动作和参数正确、执行路径符合预期、关键事实词命中、证据有无符合预期且无意外草稿。检查不涵盖每句建议的语义正确性。开发中已查看这些题目，以上是回归结果，不能外推为真实客服准确率。模型运行环境和复现命令见 [实验说明](docs/agent.md)。
+
+## 其他工作台
+
+- [设备问答](https://lpx443.github.io/tracebench-edge/#ask)　浏览器里可以输入 `SET 27 60 后灯是什么颜色，会响几次？`，查看 BM25 与规则计算。
+- [指令回放](https://lpx443.github.io/tracebench-edge/#replay)　检查状态切换、LED 颜色及报警持续时间。本机可以编辑指令序列。
+- [检索评测](https://lpx443.github.io/tracebench-edge/#evaluate)　选“仅看漏检”，打开 D02。混合检索找到了灯色和阈值，却漏掉蜂鸣器章节。查看设备规则如何补入依据。
+- **资料库**　本机可上传自己的 TXT、Markdown 或文本型 PDF，在“设备问答”切换资料。排障助手仅使用内置手册和示例设备规则。
 
 ## 本地运行
 
@@ -40,6 +60,19 @@ python -m tracebench --open
 ```
 
 下载器固定 [BGE 中文小模型的 ONNX 版本](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781)，校验权重和分词器的 SHA-256。模型文件不随仓库分发。安装完成后，检索和评测均可用 CPU 离线运行。
+
+### 本机模型版
+
+按上面的命令准备虚拟环境并停止基础服务。Windows x64 可以运行以下命令下载本地模型，约需 2.6 GB 下载空间。默认使用 Vulkan，支持 `start-agent.cmd --cpu`。已有文件会校验后复用。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-bge.txt
+.\.venv\Scripts\python.exe -m tracebench.embeddings
+.\.venv\Scripts\python.exe -m tools.setup_agent
+.\start-agent.cmd
+```
+
+如果模型下载较慢，可给 `tools.setup_agent` 加 `--mirror`，改用 ModelScope 下载同一份 GGUF。脚本校验 llama.cpp 压缩包和权重的 SHA-256。BGE 可省略，此时检索只用 BM25。已有本机兼容服务的其他系统可参阅 [本地模型接口](docs/agent.md)。首次推理可能需要等待。退出时在服务窗口按 Ctrl+C。
 
 <details><summary>可选的 Ollama 本地生成与 Docker 运行方式</summary>
 
@@ -68,7 +101,7 @@ docker run --rm -p 127.0.0.1:8710:8710 tracebench
 
 ## 复现实验
 
-内置 9 段设备说明和 20 道手工设计的回归题，含 12 道可答、4 道追问和 4 道资料不足。开发时已查看两组题目，`test` 是回归分组。以下数字只描述当前数据，无法反映新设备或真实用户的正确率。
+以下检索评测使用独立的题库，含 9 段设备说明和 20 道手工设计的回归题，含 12 道可答、4 道追问和 4 道资料不足。开发时已查看两组题目，`test` 是回归分组。以下数字只描述当前数据，无法反映新设备或真实用户的正确率。
 
 | 方法 | 开发组 · 10 道可答 | 回归组 · 2 道可答 | 全部 · 12 道可答 |
 | --- | ---: | ---: | ---: |
@@ -88,6 +121,7 @@ docker run --rm -p 127.0.0.1:8710:8710 tracebench
 python -m pip install httpx
 python -m unittest discover -s tests -v
 python -m tracebench.evaluate --mode lexical --out reports/lexical.json
+python -m tracebench.agent_eval
 # 以下两条需要安装 BGE 依赖和模型
 python -m tracebench.evaluate --mode bge --out reports/bge.json
 python -m tools.demo

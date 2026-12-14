@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102b32">
-  <title>TraceBench · 设备问答</title>
+  <title>TraceBench · 排障助手</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/agent.css">
 </head>
 <body>
   <header><div class="bar">
-    <a href="#ask" class="brand" aria-label="TraceBench 首页"><svg width="36" height="36" viewBox="0 0 36 36"><rect x="0" y="0" width="36" height="36" rx="10" fill="#0a534c"/><path d="M6 19h6l4-10 5 18 4-10h5" stroke="#a5f5ca" stroke-width="2.8" fill="none" stroke-linejoin="round"/></svg>TraceBench</a>
+    <a href="#agent" class="brand" aria-label="TraceBench 首页"><svg width="36" height="36" viewBox="0 0 36 36"><rect x="0" y="0" width="36" height="36" rx="10" fill="#0a534c"/><path d="M6 19h6l4-10 5 18 4-10h5" stroke="#a5f5ca" stroke-width="2.8" fill="none" stroke-linejoin="round"/></svg>TraceBench</a>
     <nav id="nav" aria-label="功能"></nav><span id="status" role="status">正在加载</span>
   </div></header>
   <main id="root"></main>
   <div id="toast" role="alert" hidden></div>
   <dialog id="detail"><div id="modal"></div><form method="dialog"><button class="btn">关闭</button></form></dialog>
   <script src="/static/app.js"></script>
+  <script src="/static/agent.js"></script>
   <script src="/static/views.js"></script>
 </body></html>

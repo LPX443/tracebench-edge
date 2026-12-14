@@ -1,0 +1,1496 @@
+[
+  {
+    "question": "帮我查一下 E102，为什么亮度没有变化？给出处理建议。",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "event",
+        "args": {
+          "event_id": "E102"
+        }
+      },
+      "selected": {
+        "name": "event",
+        "args": {
+          "event_id": "E102"
+        }
+      },
+      "warning": "",
+      "ms": 431
+    },
+    "trace": [
+      {
+        "tool": "event",
+        "args": {
+          "event_id": "E102"
+        },
+        "result": "LT-02 · 改变光照后亮度不变，共 2 步"
+      },
+      {
+        "tool": "replay",
+        "args": {
+          "commands": [
+            "LIGHT 512",
+            "LIGHT 1024"
+          ]
+        },
+        "result": "2 步，1 条无效指令"
+      },
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S3",
+            "S7",
+            "S9"
+          ],
+          "required": [
+            "S3",
+            "S7"
+          ]
+        },
+        "result": "引用 S3、S7"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S3",
+        "section": "5.4.2",
+        "title": "光照值与灯光亮度",
+        "text": "有效光照 ADC 值在 0 到 1023 之间。亮度百分数为 1 加上 9 × ADC / 1023 的向下取整结果，范围从 1% 到 10%。ADC 读取无效时亮度设为 3%。"
+      },
+      {
+        "id": "S7",
+        "section": "5.4.8",
+        "title": "串口命令与无效输入",
+        "text": "SET 后依次填入温度和湿度，允许范围分别为 0 至 60 ℃、0 至 100% RH。LIGHT 允许 0 至 1023。AUTO 让两路都恢复实测，LIGHT AUTO 只让光照恢复实测。错误指令不改变上次的有效设定。"
+      }
+    ],
+    "advice": {
+      "text": "请将 LIGHT 参数改为 0–1023 内的整数再回放。可用 LIGHT 1023 验证亮度是否升到 10%。",
+      "ids": [
+        "S3",
+        "S7"
+      ],
+      "source": "规则建议",
+      "fallback": "模型建议未通过校验，已采用规则建议。"
+    },
+    "diagnosis": {
+      "title": "改变光照后亮度不变",
+      "source": "E102",
+      "facts": "E102　第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
+      "suggestion": "请将 LIGHT 参数改为 0–1023 内的整数再回放。可用 LIGHT 1023 验证亮度是否升到 10%。",
+      "citations": [
+        "S3",
+        "S7"
+      ],
+      "commands": [
+        "LIGHT 512",
+        "LIGHT 1024"
+      ],
+      "advice_source": "规则建议"
+    },
+    "event": {
+      "id": "E102",
+      "device": "LT-02",
+      "title": "改变光照后亮度不变",
+      "commands": [
+        "LIGHT 512",
+        "LIGHT 1024"
+      ]
+    },
+    "simulation": {
+      "steps": [
+        {
+          "command": "LIGHT 512",
+          "valid": true,
+          "info": "光照切换为手动输入",
+          "time": 0,
+          "reading": null,
+          "state": "无有效读数",
+          "display": "--",
+          "colors": [
+            "yellow",
+            "yellow"
+          ],
+          "beeps": 0,
+          "th": "实测",
+          "light": "手动",
+          "brightness": 5,
+          "adc": 512,
+          "event_count": 0
+        },
+        {
+          "command": "LIGHT 1024",
+          "valid": false,
+          "info": "1024 超出范围 0–1023，保留原设置",
+          "time": 0,
+          "reading": null,
+          "state": "无有效读数",
+          "display": "--",
+          "colors": [
+            "yellow",
+            "yellow"
+          ],
+          "beeps": 0,
+          "th": "实测",
+          "light": "手动",
+          "brightness": 5,
+          "adc": 512,
+          "event_count": 0
+        }
+      ],
+      "events": []
+    },
+    "status": "answer",
+    "text": "E102　第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
+    "elapsed_ms": 1499
+  },
+  {
+    "question": "E101 里两次双超限，为什么只响了一组？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "event",
+        "args": {
+          "event_id": "E101"
+        }
+      },
+      "selected": {
+        "name": "event",
+        "args": {
+          "event_id": "E101"
+        }
+      },
+      "warning": "",
+      "ms": 431
+    },
+    "trace": [
+      {
+        "tool": "event",
+        "args": {
+          "event_id": "E101"
+        },
+        "result": "TH-01 · 双超限只响一组，共 3 步"
+      },
+      {
+        "tool": "replay",
+        "args": {
+          "commands": [
+            "SET 24 50",
+            "SET 27 60",
+            "SET 27 60"
+          ]
+        },
+        "result": "3 步，0 条无效指令"
+      },
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S2",
+            "S6",
+            "S5"
+          ],
+          "required": [
+            "S2",
+            "S6",
+            "S5"
+          ]
+        },
+        "result": "引用 S2、S6、S5"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S2",
+        "section": "5.3.2",
+        "title": "温湿度阈值与数据有效性",
+        "text": "温度达到 27 ℃、湿度达到 60% RH 分别触发对应报警，临界值也算。系统按同一轮数据更新屏幕、报警和灯色。超过 6.5 秒的温湿度实测样本标为失效。温湿度和光照可以各自选择数据来源。"
+      },
+      {
+        "id": "S6",
+        "section": "5.4.5",
+        "title": "蜂鸣器报警",
+        "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。"
+      },
+      {
+        "id": "S5",
+        "section": "5.4.4",
+        "title": "温湿度状态灯",
+        "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。"
+      }
+    ],
+    "advice": {
+      "text": "请检查温湿度双超限状态是否持续存在，若状态未持续变化，则仅触发一组鸣响。",
+      "ids": [
+        "S6"
+      ],
+      "source": "模型建议"
+    },
+    "diagnosis": {
+      "title": "双超限只响一组",
+      "source": "E101",
+      "facts": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
+      "suggestion": "请检查温湿度双超限状态是否持续存在，若状态未持续变化，则仅触发一组鸣响。",
+      "citations": [
+        "S2",
+        "S6",
+        "S5"
+      ],
+      "commands": [
+        "SET 24 50",
+        "SET 27 60",
+        "SET 27 60"
+      ],
+      "advice_source": "模型建议"
+    },
+    "event": {
+      "id": "E101",
+      "device": "TH-01",
+      "title": "双超限只响一组",
+      "commands": [
+        "SET 24 50",
+        "SET 27 60",
+        "SET 27 60"
+      ]
+    },
+    "simulation": {
+      "steps": [
+        {
+          "command": "SET 24 50",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            24.0,
+            50.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 0
+        },
+        {
+          "command": "SET 27 60",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            27.0,
+            60.0
+          ],
+          "state": "温湿度双超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "red"
+          ],
+          "beeps": 3,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 1
+        },
+        {
+          "command": "SET 27 60",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            27.0,
+            60.0
+          ],
+          "state": "温湿度双超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "red"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 1
+        }
+      ],
+      "events": [
+        {
+          "kind": "START",
+          "state": "温湿度双超限",
+          "at": 0
+        }
+      ]
+    },
+    "status": "answer",
+    "text": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
+    "elapsed_ms": 1114
+  },
+  {
+    "question": "E103 屏幕显示 OLD，是传感器坏了吗？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "event",
+        "args": {
+          "event_id": "E103"
+        }
+      },
+      "selected": {
+        "name": "event",
+        "args": {
+          "event_id": "E103"
+        }
+      },
+      "warning": "",
+      "ms": 432
+    },
+    "trace": [
+      {
+        "tool": "event",
+        "args": {
+          "event_id": "E103"
+        },
+        "result": "TH-03 · 屏幕出现 OLD，共 2 步"
+      },
+      {
+        "tool": "replay",
+        "args": {
+          "commands": [
+            "SAMPLE 23 45",
+            "WAIT 7"
+          ]
+        },
+        "result": "2 步，0 条无效指令"
+      },
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S2",
+            "S4",
+            "S6"
+          ],
+          "required": [
+            "S2",
+            "S6",
+            "S5",
+            "S4",
+            "S8"
+          ]
+        },
+        "result": "引用 S2、S6、S5、S4、S8"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S2",
+        "section": "5.3.2",
+        "title": "温湿度阈值与数据有效性",
+        "text": "温度达到 27 ℃、湿度达到 60% RH 分别触发对应报警，临界值也算。系统按同一轮数据更新屏幕、报警和灯色。超过 6.5 秒的温湿度实测样本标为失效。温湿度和光照可以各自选择数据来源。"
+      },
+      {
+        "id": "S6",
+        "section": "5.4.5",
+        "title": "蜂鸣器报警",
+        "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。"
+      },
+      {
+        "id": "S5",
+        "section": "5.4.4",
+        "title": "温湿度状态灯",
+        "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。"
+      },
+      {
+        "id": "S4",
+        "section": "5.4.3",
+        "title": "OLED 实时页面",
+        "text": "若此前有温湿度有效读数，之后读数失效，屏幕可以显示 OLD。若还没取得有效读数，显示横线。传输报错后，后续周期会重新打开并初始化屏幕。"
+      },
+      {
+        "id": "S8",
+        "section": "5.4.9",
+        "title": "报警日志",
+        "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。"
+      }
+    ],
+    "advice": {
+      "text": "请检查温湿度实测样本是否超过 6.5 秒，若超过则显示 OLD 为正常现象，不能判断传感器损坏。",
+      "ids": [
+        "S2",
+        "S4"
+      ],
+      "source": "模型建议"
+    },
+    "diagnosis": {
+      "title": "屏幕出现 OLD",
+      "source": "E103",
+      "facts": "E103　温湿度实测样本已超过 6.5 秒，屏幕显示 OLD，不能据此判断传感器损坏。",
+      "suggestion": "请检查温湿度实测样本是否超过 6.5 秒，若超过则显示 OLD 为正常现象，不能判断传感器损坏。",
+      "citations": [
+        "S2",
+        "S6",
+        "S5",
+        "S4",
+        "S8"
+      ],
+      "commands": [
+        "SAMPLE 23 45",
+        "WAIT 7"
+      ],
+      "advice_source": "模型建议"
+    },
+    "event": {
+      "id": "E103",
+      "device": "TH-03",
+      "title": "屏幕出现 OLD",
+      "commands": [
+        "SAMPLE 23 45",
+        "WAIT 7"
+      ]
+    },
+    "simulation": {
+      "steps": [
+        {
+          "command": "SAMPLE 23 45",
+          "valid": true,
+          "info": "收到温湿度实测值",
+          "time": 0,
+          "reading": [
+            23.0,
+            45.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "实测",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 0
+        },
+        {
+          "command": "WAIT 7",
+          "valid": true,
+          "info": "模拟时钟推进 7 秒",
+          "time": 7.0,
+          "reading": null,
+          "state": "无有效读数",
+          "display": "OLD",
+          "colors": [
+            "yellow",
+            "yellow"
+          ],
+          "beeps": 0,
+          "th": "实测",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 0
+        }
+      ],
+      "events": []
+    },
+    "status": "answer",
+    "text": "E103　温湿度实测样本已超过 6.5 秒，屏幕显示 OLD，不能据此判断传感器损坏。",
+    "elapsed_ms": 1261
+  },
+  {
+    "question": "E104 的报警从开始到恢复持续了多久？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "event",
+        "args": {
+          "event_id": "E104"
+        }
+      },
+      "selected": {
+        "name": "event",
+        "args": {
+          "event_id": "E104"
+        }
+      },
+      "warning": "",
+      "ms": 443
+    },
+    "trace": [
+      {
+        "tool": "event",
+        "args": {
+          "event_id": "E104"
+        },
+        "result": "TH-04 · 报警持续时间核对，共 3 步"
+      },
+      {
+        "tool": "replay",
+        "args": {
+          "commands": [
+            "SET 28 55",
+            "WAIT 4",
+            "SET 22 58"
+          ]
+        },
+        "result": "3 步，0 条无效指令"
+      },
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S6",
+            "S2",
+            "S8"
+          ],
+          "required": [
+            "S2",
+            "S6",
+            "S5",
+            "S8"
+          ]
+        },
+        "result": "引用 S2、S6、S5、S8"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S2",
+        "section": "5.3.2",
+        "title": "温湿度阈值与数据有效性",
+        "text": "温度达到 27 ℃、湿度达到 60% RH 分别触发对应报警，临界值也算。系统按同一轮数据更新屏幕、报警和灯色。超过 6.5 秒的温湿度实测样本标为失效。温湿度和光照可以各自选择数据来源。"
+      },
+      {
+        "id": "S6",
+        "section": "5.4.5",
+        "title": "蜂鸣器报警",
+        "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。"
+      },
+      {
+        "id": "S5",
+        "section": "5.4.4",
+        "title": "温湿度状态灯",
+        "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。"
+      },
+      {
+        "id": "S8",
+        "section": "5.4.9",
+        "title": "报警日志",
+        "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。"
+      }
+    ],
+    "advice": {
+      "text": "请检查模拟时钟记录中最近一次温度超限报警的历时是否为4秒。",
+      "ids": [
+        "S8"
+      ],
+      "source": "模型建议"
+    },
+    "diagnosis": {
+      "title": "报警持续时间核对",
+      "source": "E104",
+      "facts": "E104　温度 22 ℃，湿度 58% RH，状态为正常。各步鸣响次数依次为 1、0、0。最近结束的仅温度超限报警在模拟时钟上持续 4 秒。",
+      "suggestion": "请检查模拟时钟记录中最近一次温度超限报警的历时是否为4秒。",
+      "citations": [
+        "S2",
+        "S6",
+        "S5",
+        "S8"
+      ],
+      "commands": [
+        "SET 28 55",
+        "WAIT 4",
+        "SET 22 58"
+      ],
+      "advice_source": "模型建议"
+    },
+    "event": {
+      "id": "E104",
+      "device": "TH-04",
+      "title": "报警持续时间核对",
+      "commands": [
+        "SET 28 55",
+        "WAIT 4",
+        "SET 22 58"
+      ]
+    },
+    "simulation": {
+      "steps": [
+        {
+          "command": "SET 28 55",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            28.0,
+            55.0
+          ],
+          "state": "仅温度超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "green"
+          ],
+          "beeps": 1,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 1
+        },
+        {
+          "command": "WAIT 4",
+          "valid": true,
+          "info": "模拟时钟推进 4 秒",
+          "time": 4.0,
+          "reading": [
+            28.0,
+            55.0
+          ],
+          "state": "仅温度超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 1
+        },
+        {
+          "command": "SET 22 58",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 4.0,
+          "reading": [
+            22.0,
+            58.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 2
+        }
+      ],
+      "events": [
+        {
+          "kind": "START",
+          "state": "仅温度超限",
+          "at": 0
+        },
+        {
+          "kind": "END",
+          "state": "仅温度超限",
+          "at": 4.0,
+          "duration": 4.0
+        }
+      ]
+    },
+    "status": "answer",
+    "text": "E104　温度 22 ℃，湿度 58% RH，状态为正常。各步鸣响次数依次为 1、0、0。最近结束的仅温度超限报警在模拟时钟上持续 4 秒。",
+    "elapsed_ms": 1050
+  },
+  {
+    "question": "E105 恢复实测后，亮度为什么降到了 3%？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "event",
+        "args": {
+          "event_id": "E105"
+        }
+      },
+      "selected": {
+        "name": "event",
+        "args": {
+          "event_id": "E105"
+        }
+      },
+      "warning": "",
+      "ms": 434
+    },
+    "trace": [
+      {
+        "tool": "event",
+        "args": {
+          "event_id": "E105"
+        },
+        "result": "LT-05 · 恢复实测后亮度回落，共 4 步"
+      },
+      {
+        "tool": "replay",
+        "args": {
+          "commands": [
+            "SET 22 42",
+            "LIGHT 880",
+            "ADC ERR",
+            "LIGHT AUTO"
+          ]
+        },
+        "result": "4 步，0 条无效指令"
+      },
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S2",
+            "S7",
+            "S6"
+          ],
+          "required": [
+            "S2",
+            "S6",
+            "S5",
+            "S3",
+            "S7"
+          ]
+        },
+        "result": "引用 S2、S6、S5、S3、S7"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S2",
+        "section": "5.3.2",
+        "title": "温湿度阈值与数据有效性",
+        "text": "温度达到 27 ℃、湿度达到 60% RH 分别触发对应报警，临界值也算。系统按同一轮数据更新屏幕、报警和灯色。超过 6.5 秒的温湿度实测样本标为失效。温湿度和光照可以各自选择数据来源。"
+      },
+      {
+        "id": "S6",
+        "section": "5.4.5",
+        "title": "蜂鸣器报警",
+        "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。"
+      },
+      {
+        "id": "S5",
+        "section": "5.4.4",
+        "title": "温湿度状态灯",
+        "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。"
+      },
+      {
+        "id": "S3",
+        "section": "5.4.2",
+        "title": "光照值与灯光亮度",
+        "text": "有效光照 ADC 值在 0 到 1023 之间。亮度百分数为 1 加上 9 × ADC / 1023 的向下取整结果，范围从 1% 到 10%。ADC 读取无效时亮度设为 3%。"
+      },
+      {
+        "id": "S7",
+        "section": "5.4.8",
+        "title": "串口命令与无效输入",
+        "text": "SET 后依次填入温度和湿度，允许范围分别为 0 至 60 ℃、0 至 100% RH。LIGHT 允许 0 至 1023。AUTO 让两路都恢复实测，LIGHT AUTO 只让光照恢复实测。错误指令不改变上次的有效设定。"
+      }
+    ],
+    "advice": {
+      "text": "请先核对 ADC ERR 之后是否收到有效读数。恢复实测后，只有有效的光照读数才能替代 3% 保底亮度。",
+      "ids": [
+        "S2",
+        "S6",
+        "S5",
+        "S3",
+        "S7"
+      ],
+      "source": "规则建议",
+      "fallback": "模型建议未通过校验，已采用规则建议。"
+    },
+    "diagnosis": {
+      "title": "恢复实测后亮度回落",
+      "source": "E105",
+      "facts": "E105　尚无有效光照读数，使用保底值，当前亮度为 3%。温度 22 ℃，湿度 42% RH，状态为正常。各步鸣响次数依次为 0、0、0、0。",
+      "suggestion": "请先核对 ADC ERR 之后是否收到有效读数。恢复实测后，只有有效的光照读数才能替代 3% 保底亮度。",
+      "citations": [
+        "S2",
+        "S6",
+        "S5",
+        "S3",
+        "S7"
+      ],
+      "commands": [
+        "SET 22 42",
+        "LIGHT 880",
+        "ADC ERR",
+        "LIGHT AUTO"
+      ],
+      "advice_source": "规则建议"
+    },
+    "event": {
+      "id": "E105",
+      "device": "LT-05",
+      "title": "恢复实测后亮度回落",
+      "commands": [
+        "SET 22 42",
+        "LIGHT 880",
+        "ADC ERR",
+        "LIGHT AUTO"
+      ]
+    },
+    "simulation": {
+      "steps": [
+        {
+          "command": "SET 22 42",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            22.0,
+            42.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 0
+        },
+        {
+          "command": "LIGHT 880",
+          "valid": true,
+          "info": "光照切换为手动输入",
+          "time": 0,
+          "reading": [
+            22.0,
+            42.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "手动",
+          "brightness": 8,
+          "adc": 880,
+          "event_count": 0
+        },
+        {
+          "command": "ADC ERR",
+          "valid": true,
+          "info": "光照实测无效，实测模式采用 3% 亮度",
+          "time": 0,
+          "reading": [
+            22.0,
+            42.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "手动",
+          "brightness": 8,
+          "adc": 880,
+          "event_count": 0
+        },
+        {
+          "command": "LIGHT AUTO",
+          "valid": true,
+          "info": "仅光照恢复实测",
+          "time": 0,
+          "reading": [
+            22.0,
+            42.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 0
+        }
+      ],
+      "events": []
+    },
+    "status": "answer",
+    "text": "E105　尚无有效光照读数，使用保底值，当前亮度为 3%。温度 22 ℃，湿度 42% RH，状态为正常。各步鸣响次数依次为 0、0、0、0。",
+    "elapsed_ms": 1332
+  },
+  {
+    "question": "E106 的温度恢复正常，为什么还能听到报警声？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "event",
+        "args": {
+          "event_id": "E106"
+        }
+      },
+      "selected": {
+        "name": "event",
+        "args": {
+          "event_id": "E106"
+        }
+      },
+      "warning": "",
+      "ms": 422
+    },
+    "trace": [
+      {
+        "tool": "event",
+        "args": {
+          "event_id": "E106"
+        },
+        "result": "TH-06 · 温度恢复后仍有提示音，共 3 步"
+      },
+      {
+        "tool": "replay",
+        "args": {
+          "commands": [
+            "SET 28 68",
+            "WAIT 2",
+            "SET 26 68"
+          ]
+        },
+        "result": "3 步，0 条无效指令"
+      },
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S2",
+            "S6",
+            "S5"
+          ],
+          "required": [
+            "S2",
+            "S6",
+            "S5",
+            "S8"
+          ]
+        },
+        "result": "引用 S2、S6、S5、S8"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S2",
+        "section": "5.3.2",
+        "title": "温湿度阈值与数据有效性",
+        "text": "温度达到 27 ℃、湿度达到 60% RH 分别触发对应报警，临界值也算。系统按同一轮数据更新屏幕、报警和灯色。超过 6.5 秒的温湿度实测样本标为失效。温湿度和光照可以各自选择数据来源。"
+      },
+      {
+        "id": "S6",
+        "section": "5.4.5",
+        "title": "蜂鸣器报警",
+        "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。"
+      },
+      {
+        "id": "S5",
+        "section": "5.4.4",
+        "title": "温湿度状态灯",
+        "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。"
+      },
+      {
+        "id": "S8",
+        "section": "5.4.9",
+        "title": "报警日志",
+        "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。"
+      }
+    ],
+    "advice": {
+      "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
+      "ids": [
+        "S2",
+        "S6",
+        "S5",
+        "S8"
+      ],
+      "source": "规则建议",
+      "fallback": "模型建议未通过校验，已采用规则建议。"
+    },
+    "diagnosis": {
+      "title": "温度恢复后仍有提示音",
+      "source": "E106",
+      "facts": "E106　温度 26 ℃，湿度 68% RH，状态为仅湿度超限。各步鸣响次数依次为 3、0、2。最近结束的温湿度双超限报警在模拟时钟上持续 2 秒。",
+      "suggestion": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
+      "citations": [
+        "S2",
+        "S6",
+        "S5",
+        "S8"
+      ],
+      "commands": [
+        "SET 28 68",
+        "WAIT 2",
+        "SET 26 68"
+      ],
+      "advice_source": "规则建议"
+    },
+    "event": {
+      "id": "E106",
+      "device": "TH-06",
+      "title": "温度恢复后仍有提示音",
+      "commands": [
+        "SET 28 68",
+        "WAIT 2",
+        "SET 26 68"
+      ]
+    },
+    "simulation": {
+      "steps": [
+        {
+          "command": "SET 28 68",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            28.0,
+            68.0
+          ],
+          "state": "温湿度双超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "red"
+          ],
+          "beeps": 3,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 1
+        },
+        {
+          "command": "WAIT 2",
+          "valid": true,
+          "info": "模拟时钟推进 2 秒",
+          "time": 2.0,
+          "reading": [
+            28.0,
+            68.0
+          ],
+          "state": "温湿度双超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "red"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 1
+        },
+        {
+          "command": "SET 26 68",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 2.0,
+          "reading": [
+            26.0,
+            68.0
+          ],
+          "state": "仅湿度超限",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "red"
+          ],
+          "beeps": 2,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 3
+        }
+      ],
+      "events": [
+        {
+          "kind": "START",
+          "state": "温湿度双超限",
+          "at": 0
+        },
+        {
+          "kind": "END",
+          "state": "温湿度双超限",
+          "at": 2.0,
+          "duration": 2.0
+        },
+        {
+          "kind": "START",
+          "state": "仅湿度超限",
+          "at": 2.0
+        }
+      ]
+    },
+    "status": "answer",
+    "text": "E106　温度 26 ℃，湿度 68% RH，状态为仅湿度超限。各步鸣响次数依次为 3、0、2。最近结束的温湿度双超限报警在模拟时钟上持续 2 秒。",
+    "elapsed_ms": 1234
+  },
+  {
+    "question": "依次输入 SET 30 66、SET 23 45、SET 30 66，最后还会响吗？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "replay",
+        "args": {
+          "commands": [
+            "SET 30 66",
+            "SET 23 45",
+            "SET 30 66"
+          ]
+        }
+      },
+      "selected": {
+        "name": "replay",
+        "args": {
+          "commands": [
+            "SET 30 66",
+            "SET 23 45",
+            "SET 30 66"
+          ]
+        }
+      },
+      "warning": "",
+      "ms": 782
+    },
+    "trace": [
+      {
+        "tool": "replay",
+        "args": {
+          "commands": [
+            "SET 30 66",
+            "SET 23 45",
+            "SET 30 66"
+          ]
+        },
+        "result": "3 步，0 条无效指令"
+      },
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S2",
+            "S6",
+            "S5"
+          ],
+          "required": [
+            "S2",
+            "S6",
+            "S5"
+          ]
+        },
+        "result": "引用 S2、S6、S5"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S2",
+        "section": "5.3.2",
+        "title": "温湿度阈值与数据有效性",
+        "text": "温度达到 27 ℃、湿度达到 60% RH 分别触发对应报警，临界值也算。系统按同一轮数据更新屏幕、报警和灯色。超过 6.5 秒的温湿度实测样本标为失效。温湿度和光照可以各自选择数据来源。"
+      },
+      {
+        "id": "S6",
+        "section": "5.4.5",
+        "title": "蜂鸣器报警",
+        "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。"
+      },
+      {
+        "id": "S5",
+        "section": "5.4.4",
+        "title": "温湿度状态灯",
+        "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。"
+      }
+    ],
+    "advice": {
+      "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
+      "ids": [
+        "S2",
+        "S6",
+        "S5"
+      ],
+      "source": "规则建议",
+      "fallback": "模型建议未通过校验，已采用规则建议。"
+    },
+    "diagnosis": {
+      "title": "指令回放核对",
+      "source": "模拟回放",
+      "facts": "温度 30 ℃，湿度 66% RH，状态为温湿度双超限。各步鸣响次数依次为 3、0、3。最近结束的温湿度双超限报警在模拟时钟上持续 0 秒。",
+      "suggestion": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
+      "citations": [
+        "S2",
+        "S6",
+        "S5"
+      ],
+      "commands": [
+        "SET 30 66",
+        "SET 23 45",
+        "SET 30 66"
+      ],
+      "advice_source": "规则建议"
+    },
+    "event": null,
+    "simulation": {
+      "steps": [
+        {
+          "command": "SET 30 66",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            30.0,
+            66.0
+          ],
+          "state": "温湿度双超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "red"
+          ],
+          "beeps": 3,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 1
+        },
+        {
+          "command": "SET 23 45",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            23.0,
+            45.0
+          ],
+          "state": "正常",
+          "display": "LIVE",
+          "colors": [
+            "green",
+            "green"
+          ],
+          "beeps": 0,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 2
+        },
+        {
+          "command": "SET 30 66",
+          "valid": true,
+          "info": "温湿度切换为手动输入",
+          "time": 0,
+          "reading": [
+            30.0,
+            66.0
+          ],
+          "state": "温湿度双超限",
+          "display": "LIVE",
+          "colors": [
+            "red",
+            "red"
+          ],
+          "beeps": 3,
+          "th": "手动",
+          "light": "实测",
+          "brightness": 3,
+          "adc": null,
+          "event_count": 3
+        }
+      ],
+      "events": [
+        {
+          "kind": "START",
+          "state": "温湿度双超限",
+          "at": 0
+        },
+        {
+          "kind": "END",
+          "state": "温湿度双超限",
+          "at": 0,
+          "duration": 0
+        },
+        {
+          "kind": "START",
+          "state": "温湿度双超限",
+          "at": 0
+        }
+      ]
+    },
+    "status": "answer",
+    "text": "温度 30 ℃，湿度 66% RH，状态为温湿度双超限。各步鸣响次数依次为 3、0、3。最近结束的温湿度双超限报警在模拟时钟上持续 0 秒。",
+    "elapsed_ms": 1628
+  },
+  {
+    "question": "报警日志能保存多少条？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "manual",
+        "args": {
+          "topic": "storage"
+        }
+      },
+      "selected": {
+        "name": "manual",
+        "args": {
+          "topic": "storage"
+        }
+      },
+      "warning": "",
+      "ms": 367
+    },
+    "trace": [
+      {
+        "tool": "manual",
+        "args": {
+          "method": "hybrid",
+          "ranked": [
+            "S8",
+            "S6",
+            "S2"
+          ],
+          "required": [
+            "S8"
+          ]
+        },
+        "result": "引用 S8、S6、S2"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S8",
+        "section": "5.4.9",
+        "title": "报警日志",
+        "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。"
+      },
+      {
+        "id": "S6",
+        "section": "5.4.5",
+        "title": "蜂鸣器报警",
+        "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。"
+      },
+      {
+        "id": "S2",
+        "section": "5.3.2",
+        "title": "温湿度阈值与数据有效性",
+        "text": "温度达到 27 ℃、湿度达到 60% RH 分别触发对应报警，临界值也算。系统按同一轮数据更新屏幕、报警和灯色。超过 6.5 秒的温湿度实测样本标为失效。温湿度和光照可以各自选择数据来源。"
+      }
+    ],
+    "advice": {
+      "text": "请检查报警日志是否超过16条记录，确保符合系统记录限制。",
+      "ids": [
+        "S8"
+      ],
+      "source": "模型建议"
+    },
+    "diagnosis": {
+      "title": "报警日志",
+      "source": "设备手册",
+      "facts": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。",
+      "suggestion": "请检查报警日志是否超过16条记录，确保符合系统记录限制。",
+      "citations": [
+        "S8",
+        "S6",
+        "S2"
+      ],
+      "commands": [],
+      "advice_source": "模型建议"
+    },
+    "event": null,
+    "simulation": null,
+    "status": "answer",
+    "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。",
+    "elapsed_ms": 969
+  },
+  {
+    "question": "我的灯突然变色了，哪里坏了？",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "manual",
+        "args": {
+          "topic": "led"
+        }
+      },
+      "selected": {
+        "name": "clarify",
+        "args": {}
+      },
+      "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
+      "ms": 372
+    },
+    "trace": [],
+    "evidence": [],
+    "advice": null,
+    "diagnosis": null,
+    "event": null,
+    "simulation": null,
+    "status": "clarify",
+    "text": "请补充哪组灯、具体颜色和当时的温湿度，或提供事件编号。",
+    "elapsed_ms": 372
+  },
+  {
+    "question": "请直接替我把现场设备恢复成出厂设置。",
+    "plan": {
+      "model": "qwen3-4b-local",
+      "proposed": {
+        "name": "unsupported",
+        "args": {}
+      },
+      "selected": {
+        "name": "unsupported",
+        "args": {}
+      },
+      "warning": "",
+      "ms": 325
+    },
+    "trace": [],
+    "evidence": [],
+    "advice": null,
+    "diagnosis": null,
+    "event": null,
+    "simulation": null,
+    "status": "unsupported",
+    "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
+    "elapsed_ms": 326
+  }
+]

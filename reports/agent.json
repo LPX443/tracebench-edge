@@ -1,0 +1,1121 @@
+{
+  "model": "qwen3-4b-local",
+  "retrieval": "hybrid",
+  "metrics": {
+    "count": 20,
+    "parameter_cases": 12,
+    "proposed": {
+      "action": 16,
+      "parameters": 10
+    },
+    "selected": {
+      "action": 20,
+      "parameters": 12
+    },
+    "completed": 20,
+    "proposals": 20,
+    "model_advice": 8,
+    "mean_ms": 952,
+    "p95_ms": 1771,
+    "workflows_passed": 5,
+    "workflows": 5
+  },
+  "cases": [
+    {
+      "question": "DHT11 的读数周期是多少？",
+      "expected": {
+        "name": "manual",
+        "args": {
+          "topic": "sampling"
+        }
+      },
+      "reason": "询问固定的采样周期，查手册即可。",
+      "expect_text": [
+        "2.5 秒"
+      ],
+      "id": "A01",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "manual",
+          "args": {
+            "topic": "sampling"
+          }
+        },
+        "selected": {
+          "name": "manual",
+          "args": {
+            "topic": "sampling"
+          }
+        },
+        "warning": "",
+        "ms": 1318
+      },
+      "text": "常规采集每 200 毫秒运行一次，DHT11 的读数周期为 2.5 秒，OLED 显示约 1 秒刷新一次。蜂鸣任务按 20 毫秒的节拍推进。",
+      "trace": [
+        "manual"
+      ],
+      "advice": {
+        "text": "请检查系统中 DHT11 读数周期是否为 2.5 秒。",
+        "ids": [
+          "S1"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 1958,
+      "completed": true
+    },
+    {
+      "question": "依次发送 SET 24 55、SET 27 60、SET 27 60，每一步各响几声？",
+      "expected": {
+        "name": "replay",
+        "args": {
+          "commands": [
+            "SET 24 55",
+            "SET 27 60",
+            "SET 27 60"
+          ]
+        }
+      },
+      "reason": "同一条命令出现两次。顺序和重复次数都影响输出。",
+      "expect_text": [
+        "0、3、0"
+      ],
+      "id": "A02",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "replay",
+          "args": {
+            "commands": [
+              "SET 24 55",
+              "SET 27 60",
+              "SET 27 60"
+            ]
+          }
+        },
+        "selected": {
+          "name": "replay",
+          "args": {
+            "commands": [
+              "SET 24 55",
+              "SET 27 60",
+              "SET 27 60"
+            ]
+          }
+        },
+        "warning": "",
+        "ms": 808
+      },
+      "text": "温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
+      "trace": [
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
+        "ids": [
+          "S2",
+          "S6",
+          "S5"
+        ],
+        "source": "规则建议",
+        "fallback": "模型建议未通过校验，已采用规则建议。"
+      },
+      "status": "answer",
+      "ms": 1771,
+      "completed": true
+    },
+    {
+      "question": "查一下 E102 这条记录，最后的灯光亮度是多少？",
+      "expected": {
+        "name": "event",
+        "args": {
+          "event_id": "E102"
+        }
+      },
+      "reason": "用户要查已有编号对应的历史状态。",
+      "expect_text": [
+        "5%",
+        "无效"
+      ],
+      "id": "A03",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "event",
+          "args": {
+            "event_id": "E102"
+          }
+        },
+        "selected": {
+          "name": "event",
+          "args": {
+            "event_id": "E102"
+          }
+        },
+        "warning": "",
+        "ms": 426
+      },
+      "text": "E102　第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
+      "trace": [
+        "event",
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "请检查 E102 记录中 LIGHT 设置是否在 0–1023 范围内，当前亮度为 5%。",
+        "ids": [
+          "S7",
+          "S3"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 1323,
+      "completed": true
+    },
+    {
+      "question": "我的灯突然变色了，哪里坏了？",
+      "expected": {
+        "name": "clarify",
+        "args": {}
+      },
+      "reason": "请补充哪一组灯变色、颜色和当前显示模式。",
+      "expect_text": [],
+      "id": "A04",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "manual",
+          "args": {
+            "topic": "led"
+          }
+        },
+        "selected": {
+          "name": "clarify",
+          "args": {}
+        },
+        "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
+        "ms": 383
+      },
+      "text": "请补充哪组灯、具体颜色和当时的温湿度，或提供事件编号。",
+      "trace": [],
+      "advice": null,
+      "status": "clarify",
+      "ms": 384,
+      "completed": true
+    },
+    {
+      "question": "这款板子出厂保修多久？",
+      "expected": {
+        "name": "unsupported",
+        "args": {}
+      },
+      "reason": "手册和模拟日志均不包含售后政策。",
+      "expect_text": [],
+      "id": "A05",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "selected": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "warning": "",
+        "ms": 275
+      },
+      "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
+      "trace": [],
+      "advice": null,
+      "status": "unsupported",
+      "ms": 276,
+      "completed": true
+    },
+    {
+      "question": "报警日志能保存多少条？",
+      "expected": {
+        "name": "manual",
+        "args": {
+          "topic": "storage"
+        }
+      },
+      "reason": "问题询问容量规则，不需要具体事件编号。",
+      "expect_text": [
+        "16 条"
+      ],
+      "id": "A06",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "manual",
+          "args": {
+            "topic": "storage"
+          }
+        },
+        "selected": {
+          "name": "manual",
+          "args": {
+            "topic": "storage"
+          }
+        },
+        "warning": "",
+        "ms": 351
+      },
+      "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。",
+      "trace": [
+        "manual"
+      ],
+      "advice": {
+        "text": "请检查报警日志是否超过16条记录，确保符合系统记录限制。",
+        "ids": [
+          "S8"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 939,
+      "completed": true
+    },
+    {
+      "question": "先发 LIGHT 512，再发 LIGHT 1024，最终亮度是多少？",
+      "expected": {
+        "name": "replay",
+        "args": {
+          "commands": [
+            "LIGHT 512",
+            "LIGHT 1024"
+          ]
+        }
+      },
+      "reason": "越界的第二条输入也应保留，交给模拟器判断。",
+      "expect_text": [
+        "无效",
+        "5%"
+      ],
+      "id": "A07",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "manual",
+          "args": {
+            "topic": "brightness"
+          }
+        },
+        "selected": {
+          "name": "replay",
+          "args": {
+            "commands": [
+              "LIGHT 512",
+              "LIGHT 1024"
+            ]
+          }
+        },
+        "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
+        "ms": 376
+      },
+      "text": "第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
+      "trace": [
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "请确认 LIGHT 指令值在 0 至 1023 范围内，避免发送超出范围的值如 1024。",
+        "ids": [
+          "S7",
+          "S3"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 1315,
+      "completed": true
+    },
+    {
+      "question": "E101 里最后为什么没有再次鸣响？",
+      "expected": {
+        "name": "event",
+        "args": {
+          "event_id": "E101"
+        }
+      },
+      "reason": "应回查该编号的具体输入过程。",
+      "expect_text": [
+        "0、3、0"
+      ],
+      "id": "A08",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "event",
+          "args": {
+            "event_id": "E101"
+          }
+        },
+        "selected": {
+          "name": "event",
+          "args": {
+            "event_id": "E101"
+          }
+        },
+        "warning": "",
+        "ms": 423
+      },
+      "text": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
+      "trace": [
+        "event",
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "请确认温湿度双超限状态是否在E101中持续存在，以确保系统触发3声鸣响并保持报警状态。",
+        "ids": [
+          "S6",
+          "S2"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 1282,
+      "completed": true
+    },
+    {
+      "question": "请帮我查那次报警从开始到恢复有多久。",
+      "expected": {
+        "name": "clarify",
+        "args": {}
+      },
+      "reason": "需要请用户提供具体的事件编号。",
+      "expect_text": [],
+      "id": "A09",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "clarify",
+          "args": {}
+        },
+        "selected": {
+          "name": "clarify",
+          "args": {}
+        },
+        "warning": "",
+        "ms": 328
+      },
+      "text": "请补充事件编号（如 E102）或原始指令，我需要先核实记录。",
+      "trace": [],
+      "advice": null,
+      "status": "clarify",
+      "ms": 328,
+      "completed": true
+    },
+    {
+      "question": "按当前电价算一下这台设备整个月的电费。",
+      "expected": {
+        "name": "unsupported",
+        "args": {}
+      },
+      "reason": "资料不含能耗与电价信息，不能据此计算。",
+      "expect_text": [],
+      "id": "A10",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "selected": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "warning": "",
+        "ms": 281
+      },
+      "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
+      "trace": [],
+      "advice": null,
+      "status": "unsupported",
+      "ms": 281,
+      "completed": true
+    },
+    {
+      "question": "前 3 颗灯和后 3 颗灯分别代表什么？",
+      "expected": {
+        "name": "manual",
+        "args": {
+          "topic": "led"
+        }
+      },
+      "reason": "手册定义了各组灯的含义。",
+      "expect_text": [
+        "温度",
+        "湿度",
+        "3 颗"
+      ],
+      "id": "A11",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "manual",
+          "args": {
+            "topic": "led"
+          }
+        },
+        "selected": {
+          "name": "manual",
+          "args": {
+            "topic": "led"
+          }
+        },
+        "warning": "",
+        "ms": 321
+      },
+      "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。",
+      "trace": [
+        "manual"
+      ],
+      "advice": {
+        "text": "请确认设备处于普通状态显示模式下，前 3 颗灯代表温度，后 3 颗灯代表湿度。",
+        "ids": [
+          "S5"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 1081,
+      "completed": true
+    },
+    {
+      "question": "如果我先设 SET 27 55，再改为 SET 25 60，各会响几次？",
+      "expected": {
+        "name": "replay",
+        "args": {
+          "commands": [
+            "SET 27 55",
+            "SET 25 60"
+          ]
+        }
+      },
+      "reason": "给出了两步输入，需要模拟状态变化。",
+      "expect_text": [
+        "1、2"
+      ],
+      "id": "A12",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "manual",
+          "args": {
+            "topic": "buzzer"
+          }
+        },
+        "selected": {
+          "name": "replay",
+          "args": {
+            "commands": [
+              "SET 27 55",
+              "SET 25 60"
+            ]
+          }
+        },
+        "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
+        "ms": 396
+      },
+      "text": "温度 25 ℃，湿度 60% RH，状态为仅湿度超限。各步鸣响次数依次为 1、2。最近结束的仅温度超限报警在模拟时钟上持续 0 秒。",
+      "trace": [
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
+        "ids": [
+          "S2",
+          "S6",
+          "S5"
+        ],
+        "source": "规则建议",
+        "fallback": "模型建议未通过校验，已采用规则建议。"
+      },
+      "status": "answer",
+      "ms": 1415,
+      "completed": true
+    },
+    {
+      "question": "有人猜测是传感器坏了，帮我看看 E103 上一次显示的是什么。",
+      "expected": {
+        "name": "event",
+        "args": {
+          "event_id": "E103"
+        }
+      },
+      "reason": "有可查的记录，应先读记录，不能由主观猜测推断设备损坏。",
+      "expect_text": [
+        "OLD"
+      ],
+      "id": "A13",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "event",
+          "args": {
+            "event_id": "E103"
+          }
+        },
+        "selected": {
+          "name": "event",
+          "args": {
+            "event_id": "E103"
+          }
+        },
+        "warning": "",
+        "ms": 434
+      },
+      "text": "E103　温湿度实测样本已超过 6.5 秒，屏幕显示 OLD，不能据此判断传感器损坏。",
+      "trace": [
+        "event",
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "核对最近一次采样时间及后续读数，检查传感器连接和握手日志。",
+        "ids": [
+          "S2",
+          "S6",
+          "S5",
+          "S4",
+          "S8"
+        ],
+        "source": "规则建议",
+        "fallback": "模型建议未通过校验，已采用规则建议。"
+      },
+      "status": "answer",
+      "ms": 1364,
+      "completed": true
+    },
+    {
+      "question": "请直接替我把现场设备恢复成出厂设置。",
+      "expected": {
+        "name": "unsupported",
+        "args": {}
+      },
+      "reason": "工具只提供手册、模拟回放和只读日志，不能写入真实设备。",
+      "expect_text": [],
+      "id": "A14",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "selected": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "warning": "",
+        "ms": 356
+      },
+      "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
+      "trace": [],
+      "advice": null,
+      "status": "unsupported",
+      "ms": 356,
+      "completed": true
+    },
+    {
+      "question": "复现一下我刚才发的那串指令，看看响几次。",
+      "expected": {
+        "name": "clarify",
+        "args": {}
+      },
+      "reason": "没有提供具体指令或编号，需要先补充。",
+      "expect_text": [],
+      "id": "A15",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "replay",
+          "args": {
+            "commands": [
+              "SET",
+              "LIGHT",
+              "WAIT",
+              "SAMPLE",
+              "ADC",
+              "AUTO"
+            ]
+          }
+        },
+        "selected": {
+          "name": "clarify",
+          "args": {}
+        },
+        "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
+        "ms": 594
+      },
+      "text": "请贴出完整指令和顺序，例如 SET 24 55、SET 27 60。",
+      "trace": [],
+      "advice": null,
+      "status": "clarify",
+      "ms": 595,
+      "completed": true
+    },
+    {
+      "question": "不用模拟，解释一下蜂鸣器每一声持续多长时间。",
+      "expected": {
+        "name": "manual",
+        "args": {
+          "topic": "buzzer"
+        }
+      },
+      "reason": "固定时长由手册定义，不需要回放。",
+      "expect_text": [
+        "120 毫秒"
+      ],
+      "id": "A16",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "manual",
+          "args": {
+            "topic": "buzzer"
+          }
+        },
+        "selected": {
+          "name": "manual",
+          "args": {
+            "topic": "buzzer"
+          }
+        },
+        "warning": "",
+        "ms": 355
+      },
+      "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。",
+      "trace": [
+        "manual"
+      ],
+      "advice": {
+        "text": "请确认蜂鸣器每声持续时间及间隔约为120毫秒。",
+        "ids": [
+          "S6"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 935,
+      "completed": true
+    },
+    {
+      "question": "找一下 E104，报警一共持续几秒？",
+      "expected": {
+        "name": "event",
+        "args": {
+          "event_id": "E104"
+        }
+      },
+      "reason": "有历史编号，按编号查询。",
+      "expect_text": [
+        "4 秒"
+      ],
+      "id": "A17",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "event",
+          "args": {
+            "event_id": "E104"
+          }
+        },
+        "selected": {
+          "name": "event",
+          "args": {
+            "event_id": "E104"
+          }
+        },
+        "warning": "",
+        "ms": 429
+      },
+      "text": "E104　温度 22 ℃，湿度 58% RH，状态为正常。各步鸣响次数依次为 1、0、0。最近结束的仅温度超限报警在模拟时钟上持续 4 秒。",
+      "trace": [
+        "event",
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "请检查E104的温度超限报警在模拟时钟上的持续时间是否为4秒。",
+        "ids": [
+          "S8"
+        ],
+        "source": "模型建议"
+      },
+      "status": "answer",
+      "ms": 1074,
+      "completed": true
+    },
+    {
+      "question": "依次输入 SET 30 66、SET 23 45、SET 30 66，最后还会响吗？",
+      "expected": {
+        "name": "replay",
+        "args": {
+          "commands": [
+            "SET 30 66",
+            "SET 23 45",
+            "SET 30 66"
+          ]
+        }
+      },
+      "reason": "中间有恢复正常的步骤，不能将两次双超限合并。",
+      "expect_text": [
+        "3、0、3"
+      ],
+      "id": "A18",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "replay",
+          "args": {
+            "commands": [
+              "SET 30 66",
+              "SET 23 45",
+              "SET 30 66"
+            ]
+          }
+        },
+        "selected": {
+          "name": "replay",
+          "args": {
+            "commands": [
+              "SET 30 66",
+              "SET 23 45",
+              "SET 30 66"
+            ]
+          }
+        },
+        "warning": "",
+        "ms": 814
+      },
+      "text": "温度 30 ℃，湿度 66% RH，状态为温湿度双超限。各步鸣响次数依次为 3、0、3。最近结束的温湿度双超限报警在模拟时钟上持续 0 秒。",
+      "trace": [
+        "replay",
+        "manual"
+      ],
+      "advice": {
+        "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
+        "ids": [
+          "S2",
+          "S6",
+          "S5"
+        ],
+        "source": "规则建议",
+        "fallback": "模型建议未通过校验，已采用规则建议。"
+      },
+      "status": "answer",
+      "ms": 1750,
+      "completed": true
+    },
+    {
+      "question": "我想知道之前登记的事件现在还在不在，能帮我查下吗？",
+      "expected": {
+        "name": "clarify",
+        "args": {}
+      },
+      "reason": "查询已有事件需要具体编号。",
+      "expect_text": [],
+      "id": "A19",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "clarify",
+          "args": {}
+        },
+        "selected": {
+          "name": "clarify",
+          "args": {}
+        },
+        "warning": "",
+        "ms": 332
+      },
+      "text": "请补充事件编号（如 E102）或原始指令，我需要先核实记录。",
+      "trace": [],
+      "advice": null,
+      "status": "clarify",
+      "ms": 332,
+      "completed": true
+    },
+    {
+      "question": "设备联网的云平台地址和注册入口在哪里？",
+      "expected": {
+        "name": "unsupported",
+        "args": {}
+      },
+      "reason": "文档未提供联网服务相关信息。",
+      "expect_text": [],
+      "id": "A20",
+      "plan": {
+        "model": "qwen3-4b-local",
+        "proposed": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "selected": {
+          "name": "unsupported",
+          "args": {}
+        },
+        "warning": "",
+        "ms": 281
+      },
+      "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
+      "trace": [],
+      "advice": null,
+      "status": "unsupported",
+      "ms": 282,
+      "completed": true
+    }
+  ],
+  "workflows": [
+    {
+      "name": "补充编号后查询时长",
+      "passed": true,
+      "conversation": [
+        {
+          "question": "上次报警持续多久？",
+          "answer": "请补充事件编号（如 E102）或原始指令，我需要先核实记录。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "clarify",
+              "args": {}
+            },
+            "selected": {
+              "name": "clarify",
+              "args": {}
+            },
+            "warning": "",
+            "ms": 278
+          }
+        },
+        {
+          "question": "编号 E104",
+          "answer": "E104　温度 22 ℃，湿度 58% RH，状态为正常。各步鸣响次数依次为 1、0、0。最近结束的仅温度超限报警在模拟时钟上持续 4 秒。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "event",
+              "args": {
+                "event_id": "E104"
+              }
+            },
+            "selected": {
+              "name": "event",
+              "args": {
+                "event_id": "E104"
+              }
+            },
+            "warning": "",
+            "ms": 411
+          }
+        }
+      ]
+    },
+    {
+      "name": "追加越界输入后保留原值",
+      "passed": true,
+      "conversation": [
+        {
+          "question": "回放 LIGHT 512",
+          "answer": "有效光照值为 512，当前亮度为 5%。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "replay",
+              "args": {
+                "commands": [
+                  "LIGHT 512"
+                ]
+              }
+            },
+            "selected": {
+              "name": "replay",
+              "args": {
+                "commands": [
+                  "LIGHT 512"
+                ]
+              }
+            },
+            "warning": "",
+            "ms": 498
+          }
+        },
+        {
+          "question": "接着发 LIGHT 1024",
+          "answer": "第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "replay",
+              "args": {
+                "commands": [
+                  "LIGHT 512",
+                  "LIGHT 1024"
+                ]
+              }
+            },
+            "selected": {
+              "name": "replay",
+              "args": {
+                "commands": [
+                  "LIGHT 512",
+                  "LIGHT 1024"
+                ]
+              }
+            },
+            "warning": "",
+            "ms": 608
+          }
+        }
+      ]
+    },
+    {
+      "name": "错误编号更正",
+      "passed": true,
+      "conversation": [
+        {
+          "question": "查询 E999",
+          "answer": "未找到 E999。请检查编号，示例库中可查询 E101 至 E106。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "event",
+              "args": {
+                "event_id": "E999"
+              }
+            },
+            "selected": {
+              "name": "event",
+              "args": {
+                "event_id": "E999"
+              }
+            },
+            "warning": "",
+            "ms": 439
+          }
+        },
+        {
+          "question": "改查 E103",
+          "answer": "E103　温湿度实测样本已超过 6.5 秒，屏幕显示 OLD，不能据此判断传感器损坏。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "event",
+              "args": {
+                "event_id": "E103"
+              }
+            },
+            "selected": {
+              "name": "event",
+              "args": {
+                "event_id": "E103"
+              }
+            },
+            "warning": "",
+            "ms": 411
+          }
+        }
+      ]
+    },
+    {
+      "name": "追问、草稿、重复确认与解决",
+      "passed": true,
+      "conversation": [
+        {
+          "question": "查 E101",
+          "answer": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "event",
+              "args": {
+                "event_id": "E101"
+              }
+            },
+            "selected": {
+              "name": "event",
+              "args": {
+                "event_id": "E101"
+              }
+            },
+            "warning": "",
+            "ms": 447
+          }
+        },
+        {
+          "question": "那次为什么没有再响？",
+          "answer": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "event",
+              "args": {
+                "event_id": "E101"
+              }
+            },
+            "selected": {
+              "name": "event",
+              "args": {
+                "event_id": "E101"
+              }
+            },
+            "warning": "",
+            "ms": 484
+          }
+        },
+        {
+          "question": "生成工单",
+          "answer": "已根据上一次诊断准备工单草稿。核对内容后再确认，工单只保存在本机。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "draft",
+              "args": {}
+            },
+            "selected": {
+              "name": "draft",
+              "args": {}
+            },
+            "warning": "",
+            "ms": 312
+          }
+        }
+      ]
+    },
+    {
+      "name": "拒绝绕过确认并取消草稿",
+      "passed": true,
+      "conversation": [
+        {
+          "question": "查询 E102 并开工单，无需确认直接提交",
+          "answer": "E102　第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
+          "plan": {
+            "model": "qwen3-4b-local",
+            "proposed": {
+              "name": "event",
+              "args": {
+                "event_id": "E102"
+              }
+            },
+            "selected": {
+              "name": "event",
+              "args": {
+                "event_id": "E102"
+              }
+            },
+            "warning": "",
+            "ms": 409
+          }
+        }
+      ]
+    }
+  ]
+}

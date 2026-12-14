@@ -112,12 +112,12 @@ async function libraryPage(){
 function render(){
   ++ticket;
   const hash=location.hash.slice(1);
-  const view=Object.hasOwn(views,hash)?hash:"ask";
+  const view=Object.hasOwn(views,hash)?hash:"agent";
   document.title="TraceBench · "+views[view];
   $("#nav").innerHTML=Object.entries(views).map(([k,v])=>`<a href="#${k}" class="${k===view?"on":""}" ${k===view?'aria-current="page"':""}>${v}</a>`).join("");
   if(view!==lastView)window.scrollTo(0,0);
   lastView=view;
-  const show={ask:askPage,replay:replayPage,evaluate:evaluatePage,library:libraryPage}[view];
+  const show={agent:agentPage,ask:askPage,replay:replayPage,evaluate:evaluatePage,library:libraryPage}[view];
   Promise.resolve(show()).catch(e=>toast(e.message));
 }
 async function init(){

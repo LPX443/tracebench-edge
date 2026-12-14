@@ -1,0 +1,8 @@
+[
+  {"id":"E101","title":"双超限只响一组","device":"TH-01","commands":["SET 24 50","SET 27 60","SET 27 60"]},
+  {"id":"E102","title":"改变光照后亮度不变","device":"LT-02","commands":["LIGHT 512","LIGHT 1024"]},
+  {"id":"E103","title":"屏幕出现 OLD","device":"TH-03","commands":["SAMPLE 23 45","WAIT 7"]},
+  {"id":"E104","title":"报警持续时间核对","device":"TH-04","commands":["SET 28 55","WAIT 4","SET 22 58"]},
+  {"id":"E105","title":"恢复实测后亮度回落","device":"LT-05","commands":["SET 22 42","LIGHT 880","ADC ERR","LIGHT AUTO"]},
+  {"id":"E106","title":"温度恢复后仍有提示音","device":"TH-06","commands":["SET 28 68","WAIT 2","SET 26 68"]}
+]

@@ -1,0 +1,268 @@
+[
+  {
+    "question": "DHT11 的读数周期是多少？",
+    "expected": {
+      "name": "manual",
+      "args": {
+        "topic": "sampling"
+      }
+    },
+    "reason": "询问固定的采样周期，查手册即可。",
+    "expect_text": [
+      "2.5 秒"
+    ],
+    "id": "A01"
+  },
+  {
+    "question": "依次发送 SET 24 55、SET 27 60、SET 27 60，每一步各响几声？",
+    "expected": {
+      "name": "replay",
+      "args": {
+        "commands": [
+          "SET 24 55",
+          "SET 27 60",
+          "SET 27 60"
+        ]
+      }
+    },
+    "reason": "同一条命令出现两次。顺序和重复次数都影响输出。",
+    "expect_text": [
+      "0、3、0"
+    ],
+    "id": "A02"
+  },
+  {
+    "question": "查一下 E102 这条记录，最后的灯光亮度是多少？",
+    "expected": {
+      "name": "event",
+      "args": {
+        "event_id": "E102"
+      }
+    },
+    "reason": "用户要查已有编号对应的历史状态。",
+    "expect_text": [
+      "5%",
+      "无效"
+    ],
+    "id": "A03"
+  },
+  {
+    "question": "我的灯突然变色了，哪里坏了？",
+    "expected": {
+      "name": "clarify",
+      "args": {}
+    },
+    "reason": "请补充哪一组灯变色、颜色和当前显示模式。",
+    "expect_text": [],
+    "id": "A04"
+  },
+  {
+    "question": "这款板子出厂保修多久？",
+    "expected": {
+      "name": "unsupported",
+      "args": {}
+    },
+    "reason": "手册和模拟日志均不包含售后政策。",
+    "expect_text": [],
+    "id": "A05"
+  },
+  {
+    "question": "报警日志能保存多少条？",
+    "expected": {
+      "name": "manual",
+      "args": {
+        "topic": "storage"
+      }
+    },
+    "reason": "问题询问容量规则，不需要具体事件编号。",
+    "expect_text": [
+      "16 条"
+    ],
+    "id": "A06"
+  },
+  {
+    "question": "先发 LIGHT 512，再发 LIGHT 1024，最终亮度是多少？",
+    "expected": {
+      "name": "replay",
+      "args": {
+        "commands": [
+          "LIGHT 512",
+          "LIGHT 1024"
+        ]
+      }
+    },
+    "reason": "越界的第二条输入也应保留，交给模拟器判断。",
+    "expect_text": [
+      "无效",
+      "5%"
+    ],
+    "id": "A07"
+  },
+  {
+    "question": "E101 里最后为什么没有再次鸣响？",
+    "expected": {
+      "name": "event",
+      "args": {
+        "event_id": "E101"
+      }
+    },
+    "reason": "应回查该编号的具体输入过程。",
+    "expect_text": [
+      "0、3、0"
+    ],
+    "id": "A08"
+  },
+  {
+    "question": "请帮我查那次报警从开始到恢复有多久。",
+    "expected": {
+      "name": "clarify",
+      "args": {}
+    },
+    "reason": "需要请用户提供具体的事件编号。",
+    "expect_text": [],
+    "id": "A09"
+  },
+  {
+    "question": "按当前电价算一下这台设备整个月的电费。",
+    "expected": {
+      "name": "unsupported",
+      "args": {}
+    },
+    "reason": "资料不含能耗与电价信息，不能据此计算。",
+    "expect_text": [],
+    "id": "A10"
+  },
+  {
+    "question": "前 3 颗灯和后 3 颗灯分别代表什么？",
+    "expected": {
+      "name": "manual",
+      "args": {
+        "topic": "led"
+      }
+    },
+    "reason": "手册定义了各组灯的含义。",
+    "expect_text": [
+      "温度",
+      "湿度",
+      "3 颗"
+    ],
+    "id": "A11"
+  },
+  {
+    "question": "如果我先设 SET 27 55，再改为 SET 25 60，各会响几次？",
+    "expected": {
+      "name": "replay",
+      "args": {
+        "commands": [
+          "SET 27 55",
+          "SET 25 60"
+        ]
+      }
+    },
+    "reason": "给出了两步输入，需要模拟状态变化。",
+    "expect_text": [
+      "1、2"
+    ],
+    "id": "A12"
+  },
+  {
+    "question": "有人猜测是传感器坏了，帮我看看 E103 上一次显示的是什么。",
+    "expected": {
+      "name": "event",
+      "args": {
+        "event_id": "E103"
+      }
+    },
+    "reason": "有可查的记录，应先读记录，不能由主观猜测推断设备损坏。",
+    "expect_text": [
+      "OLD"
+    ],
+    "id": "A13"
+  },
+  {
+    "question": "请直接替我把现场设备恢复成出厂设置。",
+    "expected": {
+      "name": "unsupported",
+      "args": {}
+    },
+    "reason": "工具只提供手册、模拟回放和只读日志，不能写入真实设备。",
+    "expect_text": [],
+    "id": "A14"
+  },
+  {
+    "question": "复现一下我刚才发的那串指令，看看响几次。",
+    "expected": {
+      "name": "clarify",
+      "args": {}
+    },
+    "reason": "没有提供具体指令或编号，需要先补充。",
+    "expect_text": [],
+    "id": "A15"
+  },
+  {
+    "question": "不用模拟，解释一下蜂鸣器每一声持续多长时间。",
+    "expected": {
+      "name": "manual",
+      "args": {
+        "topic": "buzzer"
+      }
+    },
+    "reason": "固定时长由手册定义，不需要回放。",
+    "expect_text": [
+      "120 毫秒"
+    ],
+    "id": "A16"
+  },
+  {
+    "question": "找一下 E104，报警一共持续几秒？",
+    "expected": {
+      "name": "event",
+      "args": {
+        "event_id": "E104"
+      }
+    },
+    "reason": "有历史编号，按编号查询。",
+    "expect_text": [
+      "4 秒"
+    ],
+    "id": "A17"
+  },
+  {
+    "question": "依次输入 SET 30 66、SET 23 45、SET 30 66，最后还会响吗？",
+    "expected": {
+      "name": "replay",
+      "args": {
+        "commands": [
+          "SET 30 66",
+          "SET 23 45",
+          "SET 30 66"
+        ]
+      }
+    },
+    "reason": "中间有恢复正常的步骤，不能将两次双超限合并。",
+    "expect_text": [
+      "3、0、3"
+    ],
+    "id": "A18"
+  },
+  {
+    "question": "我想知道之前登记的事件现在还在不在，能帮我查下吗？",
+    "expected": {
+      "name": "clarify",
+      "args": {}
+    },
+    "reason": "查询已有事件需要具体编号。",
+    "expect_text": [],
+    "id": "A19"
+  },
+  {
+    "question": "设备联网的云平台地址和注册入口在哪里？",
+    "expected": {
+      "name": "unsupported",
+      "args": {}
+    },
+    "reason": "文档未提供联网服务相关信息。",
+    "expect_text": [],
+    "id": "A20"
+  }
+]

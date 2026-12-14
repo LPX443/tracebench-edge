@@ -16,3 +16,18 @@ jobs:
       - run: python -m pip install -r requirements.txt httpx
       - run: python -m unittest discover -s tests -v
       - run: python -m tracebench.evaluate --mode lexical
+      - run: python -m tracebench.agent_eval
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tracebench .
+      - name: Verify container startup and E102 replay
+        run: |
+          docker run -d --name app -p 127.0.0.1:8710:8710 tracebench
+          trap 'docker logs app; docker rm -f app' EXIT
+          api="http://127.0.0.1:8710/api/agent"
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors "$api/report" > /dev/null
+          sid=$(curl -fsS -X POST "$api/chats" | jq -er .id)
+          curl -fsS -H 'Content-Type: application/json' -d '{"question":"E102"}' \
+            "$api/chats/$sid/ask" | jq -e '.simulation.steps[-1].brightness == 5 and (.simulation.steps[-1].valid | not)'

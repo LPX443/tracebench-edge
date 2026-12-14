@@ -13,11 +13,15 @@ def main():
     parser.add_argument("--open", action="store_true")
     parser.add_argument("--docker", action="store_true", help="Bind inside a container only")
     args = parser.parse_args()
+    run(args.port, args.open, args.docker)
+
+
+def run(port, open_browser, docker):
     app = start()
-    if args.open:
-        threading.Timer(1.6, webbrowser.open, args=(f"http://127.0.0.1:{args.port}/",)).start()
+    if open_browser:
+        threading.Timer(1.6, webbrowser.open, args=(f"http://127.0.0.1:{port}/",)).start()
     uvicorn.run(
-        app, host="0.0.0.0" if args.docker else "127.0.0.1", port=args.port, access_log=False
+        app, host="0.0.0.0" if docker else "127.0.0.1", port=port, access_log=False
     )
 
 
