@@ -1,9 +1,10 @@
 """Local, single-user FastAPI service."""
+
 from functools import lru_cache
 from typing import Literal
 
-from fastapi import FastAPI, UploadFile, Request
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi import FastAPI, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -12,8 +13,8 @@ from .answer import LOCAL_MODEL, ask
 from .device import replay
 from .embeddings import load_encoder
 from .evaluate import measure
-from .library import Library, split_document, MAX_BYTES
-from .search import Index, ROOT
+from .library import MAX_BYTES, Library, split_document
+from .search import ROOT, Index
 
 
 class Query(BaseModel):
@@ -29,7 +30,9 @@ class Log(BaseModel):
 
 def create_app(library=None, encoder=None):
     app = FastAPI(title="TraceBench", version="1.0.0", docs_url=None, redoc_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver", "[::1]"])
+    app.add_middleware(
+        TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver", "[::1]"]
+    )
     library = library or Library()
 
     @lru_cache(maxsize=4)
@@ -52,12 +55,18 @@ def create_app(library=None, encoder=None):
 
     @app.get("/api/info")
     def info():
-        return {"bge": encoder is not None, "generator": LOCAL_MODEL or None,
-                "documents": library.list(), "serial": (ROOT / "samples/serial.txt").read_text("utf-8")}
+        return {
+            "bge": encoder is not None,
+            "generator": LOCAL_MODEL or None,
+            "documents": library.list(),
+            "serial": (ROOT / "samples/serial.txt").read_text("utf-8"),
+        }
 
     @app.post("/api/ask")
     def query(data: Query):
-        return ask(get_index(data.doc), data.question, data.mode, data.doc == "device", data.generate)
+        return ask(
+            get_index(data.doc), data.question, data.mode, data.doc == "device", data.generate
+        )
 
     @app.post("/api/replay")
     def run(data: Log):

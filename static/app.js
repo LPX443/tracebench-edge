@@ -30,7 +30,13 @@ async function api(path,body,method) {
   if(offline){
     if(path==="info") return offline.info;
     if(path==="notes/device") return offline.notes;
-    if(path==="ask") return offline.answers.find(a=>a.question===body.question);
+    if(path==="ask"){
+      if(body.example) {
+        const example=offline.answers.find(a=>a.question===body.question);
+        if(example) return {...example, engine:example.engine+" · 本地运行记录"};
+      }
+      return previewSearch(body.question,offline);
+    }
     if(path==="replay") return offline.replay;
     if(path.startsWith("evaluate")) return offline.reports[split];
     throw Error("请在本地服务中使用此功能");
@@ -110,33 +116,35 @@ function renderAnswer(data){
 function askPage(){
   const device=doc==="device";
   const prompt=device?choices[0][1]:"";
-  $("#root").innerHTML=section("ask",offline?"交互样例 · 选择下方问题，查看本地运行时保存的结果。":"用中文提问，核对引用原文与设备状态。",selectDoc())+
+  $("#root").innerHTML=section("ask",offline?"改动读数或搜索手册可实时计算。下方示例展示本地运行记录。":"用中文提问，核对引用原文与设备状态。",selectDoc())+
   `<div class="grid"><div class="stack"><form class="card" id="askform"><div class="askbox">
-  <textarea id="question" rows="2" required maxlength="320" ${offline?"readonly":""} placeholder="输入与所选资料相关的问题" aria-label="问题">${esc(prompt)}</textarea>
+  <textarea id="question" rows="2" required maxlength="320" placeholder="输入与所选资料相关的问题" aria-label="问题">${esc(prompt)}</textarea>
   <div class="askline"><div class="actions"><select id="mode" aria-label="检索策略" ${offline?"disabled":""}>${Object.entries(modes).filter(([k])=>info.bge||k==="bm25").map(([k,v])=>`<option value="${k}" ${k===mode?"selected":""}>${v}</option>`).join("")}</select>
-  ${info.generator&&!offline?'<label class="muted"><input type="checkbox" id="gen"> 本地生成</label>':'<small class="muted">'+(offline?'已保存的回答':'Ctrl + Enter 提问')+'</small>'}</div>
-  <button class="btn primary" id="send">${offline?"查看结果":"提问"}　↗</button></div></div>
+  ${info.generator&&!offline?'<label class="muted"><input type="checkbox" id="gen"> 本地生成</label>':'<small class="muted">'+(offline?'自定义问题使用 BM25':'Ctrl + Enter 提问')+'</small>'}</div>
+  <button class="btn primary" id="send">提问　↗</button></div></div>
   ${device?`<div class="subrow"><small>试一试</small>${choices.map(([name],i)=>`<button type="button" class="chip" data-q="${i}">${name}</button>`).join("")}</div>`:""}
   </form><article class="card" id="response"><p class="muted">输入问题后，将在此显示回答和出处。</p></article></div>
   <aside class="stack" id="aside">${device?rules():'<article class="card"><h2>独立文档检索</h2><p class="help">当前仅检索所选文档。自定义文档不使用设备指令和阈值规则。文件及索引保留在本机。</p></article>'}</aside></div>`;
   bindDoc();
   $("#mode").onchange=()=>{mode=$("#mode").value;if($("#question").value.trim())run()};
-  async function run(){
+  async function run(example=false){
     const q=$("#question").value.trim();
     if(!q)return toast("请输入问题");
     const id=++ticket;
     $("#send").disabled=true;
     $("#response").innerHTML='<p class="loading">正在查找依据…</p>';
     try{
-      const data=await api("ask",{question:q,doc,mode,generate:!!$("#gen")?.checked});
+      if(offline)$("#mode").value=example?"hybrid":"bm25";
+      const data=await api("ask",{question:q,doc,mode,generate:!!$("#gen")?.checked,...(offline?{example}:{})});
       if(id===ticket)renderAnswer(data);
     }catch(e){if(id===ticket)$("#response").textContent=e.message}
     finally{if(id===ticket)$("#send").disabled=false}
   }
   $("#askform").onsubmit=e=>{e.preventDefault();run()};
   $("#question").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")run()};
-  $$("[data-q]").forEach(el=>el.onclick=()=>{$("#question").value=choices[el.dataset.q][1];run()});
-  if(prompt)run();
+  $$("[data-q]").forEach(el=>el.onclick=()=>{$("#question").value=choices[el.dataset.q][1];run(true)});
+  if(offline)$("#question").oninput=()=>{$("#mode").value="bm25"};
+  if(prompt)run(true);
 }
 function bindDoc(){
   $("#docs").onchange=()=>{doc=$("#docs").value;render()};

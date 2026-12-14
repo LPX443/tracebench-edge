@@ -1,4 +1,5 @@
 """Pin model *and* tokenizer. No implicit network I/O at startup."""
+
 from __future__ import annotations
 
 import hashlib
@@ -27,7 +28,9 @@ def install(folder=DIRECTORY):
         if valid(path, digest):
             continue
         print("Downloading", name)
-        with urlopen(f"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}", timeout=90) as response:
+        with urlopen(
+            f"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}", timeout=90
+        ) as response:
             content = response.read(30_000_000)
         if hashlib.sha256(content).hexdigest() != digest:
             raise ValueError(f"SHA-256 mismatch: {name}")
@@ -60,17 +63,22 @@ class Encoder:
         np = self.np
         result = []
         for i in range(0, len(texts), 8):
-            batch = texts[i:i + 8]
+            batch = texts[i : i + 8]
             if query:
                 batch = ["为这个句子生成表示以用于检索相关文章：" + text for text in batch]
             encoded = self.tokenizer.encode_batch(batch)
             inputs = {
                 key: np.asarray([getattr(x, attr) for x in encoded], dtype=np.int64)
-                for key, attr in (("input_ids", "ids"), ("attention_mask", "attention_mask"),
-                                  ("token_type_ids", "type_ids"))
+                for key, attr in (
+                    ("input_ids", "ids"),
+                    ("attention_mask", "attention_mask"),
+                    ("token_type_ids", "type_ids"),
+                )
             }
             vectors = self.session.run(None, inputs)[0][:, 0]
-            result.append(vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-9))
+            result.append(
+                vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-9)
+            )
         return np.concatenate(result)
 
 

@@ -124,7 +124,8 @@ async function init(){
   try{
     info=await api("info");
     mode=info.bge?"hybrid":"bm25";lines=info.serial;
-    $("#status").textContent=offline?"离线样例":info.bge?"BGE · 本地运行":"BM25 · 本地运行";
+    $("#status").textContent=offline?"浏览器演示":info.bge?"BGE · 本地运行":"BM25 · 本地运行";
+    if(offline)$("#status").insertAdjacentHTML("beforeend",'　<a class="textbtn" target="_blank" rel="noopener noreferrer" href="https://github.com/LPX443/tracebench-edge">源码 ↗</a>');
     window.addEventListener("hashchange",render);
     document.addEventListener("click",e=>{const button=e.target.closest("[data-go]");if(button)location.hash=button.dataset.go});
     render();

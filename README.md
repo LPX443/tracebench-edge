@@ -2,7 +2,7 @@
 
 **从一句“为什么只响三声？”追到手册依据、设备状态和漏检原因。**
 
-[交互演示 · 下载 HTML 后打开](https://github.com/LPX443/tracebench-edge/raw/refs/heads/main/docs/demo.html) · [逐题评测结果](reports/bge.json) · [指令回放示例](samples/serial.txt) · [复现实验](#复现实验)
+[**在线体验**](https://lpx443.github.io/tracebench-edge/) · [离线演示](https://github.com/LPX443/tracebench-edge/raw/refs/heads/main/docs/demo.html) · [逐题评测结果](reports/bge.json) · [指令回放示例](samples/serial.txt) · [复现实验](#复现实验)
 
 Local Chinese device QA with evidence retrieval, deterministic command replay and a reproducible evaluation suite. Python · FastAPI · SQLite · ONNX Runtime · JavaScript
 
@@ -15,7 +15,7 @@ Local Chinese device QA with evidence retrieval, deterministic command replay an
 3. **检索评测**　选“仅看漏检”，打开 D02。混合检索找到了灯色和阈值，却漏掉蜂鸣器章节。设备计算模块把用到的规则和章节一起返回。
 4. **资料库**　在本地服务中上传自己的 TXT、Markdown 或文本型 PDF，切换到这份资料提问。自定义文档独立检索，不会套用内置设备的规则。
 
-[单文件演示](docs/demo.html)保存了五个真实运行样例、一次指令回放和三组评测视图。打开后可切换问题、展开引用、筛选漏检、下载 JSON。自由输入、新文档和重新评测需要启动服务。
+[单文件演示](docs/demo.html)保存了五个真实运行样例、一次指令回放和三组评测视图。打开后可切换问题、展开引用、筛选漏检、下载 JSON。自定义问题可直接使用浏览器 BM25，输入一组 SET 数字还可实时计算灯色与鸣响。完整的 BGE 检索、自定义指令回放、文档导入和重新评测需要启动 Python 服务。
 
 ## 本地运行
 

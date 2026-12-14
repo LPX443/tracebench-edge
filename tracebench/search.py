@@ -1,4 +1,5 @@
 """Character BM25, BGE and reciprocal rank fusion. No evaluation data in this module."""
+
 import json
 import math
 import re
@@ -15,7 +16,7 @@ def terms(text):
         if not "\u4e00" <= word[0] <= "\u9fff":
             yield word
         else:
-            yield from (word[i:i+2] for i in range(len(word)-1))
+            yield from (word[i : i + 2] for i in range(len(word) - 1))
 
 
 def sorted_scores(scores):
@@ -40,7 +41,7 @@ class Index:
         texts = [x["title"] + " " + x["text"] for x in notes]
         self.tf = {pid: Counter(terms(t)) for pid, t in zip(self.docs, texts)}
         df = Counter(term for counts in self.tf.values() for term in counts)
-        self.idf = {t: math.log(1 + (len(notes)-n+.5)/(n+.5)) for t, n in df.items()}
+        self.idf = {t: math.log(1 + (len(notes) - n + 0.5) / (n + 0.5)) for t, n in df.items()}
         self.avg = max(1, sum(sum(c.values()) for c in self.tf.values()) / len(notes))
         self.matrix = encoder.encode(texts) if encoder else None
 
@@ -49,8 +50,10 @@ class Index:
         scores = {}
         for pid, counts in self.tf.items():
             norm = 1.35 * (0.25 + 0.75 * sum(counts.values()) / self.avg)
-            score = sum(self.idf[t] * counts[t] * 2.35 / (counts[t] + norm)
-                        for t in sorted(query.intersection(counts)))
+            score = sum(
+                self.idf[t] * counts[t] * 2.35 / (counts[t] + norm)
+                for t in sorted(query.intersection(counts))
+            )
             if score:
                 scores[pid] = score
         return scores

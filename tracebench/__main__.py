@@ -3,6 +3,7 @@ import threading
 import webbrowser
 
 import uvicorn
+
 from .api import start
 
 
@@ -15,7 +16,9 @@ def main():
     app = start()
     if args.open:
         threading.Timer(1.6, webbrowser.open, args=(f"http://127.0.0.1:{args.port}/",)).start()
-    uvicorn.run(app, host="0.0.0.0" if args.docker else "127.0.0.1", port=args.port, access_log=False)
+    uvicorn.run(
+        app, host="0.0.0.0" if args.docker else "127.0.0.1", port=args.port, access_log=False
+    )
 
 
 if __name__ == "__main__":

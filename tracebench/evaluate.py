@@ -1,16 +1,23 @@
 """Measure complete evidence coverage and routing separately; never auto-score prose."""
+
 import argparse
 import json
 from pathlib import Path
 
 from data.baseline import search as baseline
+
 from .answer import ask
-from .embeddings import load_encoder, MODEL, REVISION
-from .search import Index, ROOT, sorted_scores
+from .embeddings import MODEL, REVISION, load_encoder
+from .search import ROOT, Index, sorted_scores
 
 CASES = json.loads((ROOT / "data/cases.json").read_text("utf-8-sig"))
-NAMES = {"overlap": "字符重叠", "bm25": "BM25", "bge": "BGE 向量",
-         "hybrid": "混合检索 RRF", "pipeline": "检索 + 设备规则"}
+NAMES = {
+    "overlap": "字符重叠",
+    "bm25": "BM25",
+    "bge": "BGE 向量",
+    "hybrid": "混合检索 RRF",
+    "pipeline": "检索 + 设备规则",
+}
 
 
 def measure(index, split="all"):
@@ -31,15 +38,29 @@ def measure(index, split="all"):
             for name, got in rankings.items():
                 missing = sorted(set(case["required_sections"]) - set(got))
                 checks[name] = {"top": got, "missing": missing, "complete": not missing}
-        rows.append({**case, "action": response["action"], "text": response["text"],
-                     "route_ok": response["action"] == case["expected_action"], "checks": checks})
+        rows.append(
+            {
+                **case,
+                "action": response["action"],
+                "text": response["text"],
+                "route_ok": response["action"] == case["expected_action"],
+                "checks": checks,
+            }
+        )
     answerable = [r for r in rows if r["checks"]]
     metrics = []
     for key in answerable[0]["checks"]:
         hits = sum(r["checks"][key]["complete"] for r in answerable)
-        metrics.append(dict(key=key, title=NAMES[key], hits=hits, total=len(answerable)))
-    return dict(split=split, model=MODEL if index.encoder else None, revision=REVISION if index.encoder else None,
-                metrics=metrics, routes=sum(row["route_ok"] for row in rows), total=len(rows), rows=rows)
+        metrics.append({"key": key, "title": NAMES[key], "hits": hits, "total": len(answerable)})
+    return {
+        "split": split,
+        "model": MODEL if index.encoder else None,
+        "revision": REVISION if index.encoder else None,
+        "metrics": metrics,
+        "routes": sum(row["route_ok"] for row in rows),
+        "total": len(rows),
+        "rows": rows,
+    }
 
 
 def main():

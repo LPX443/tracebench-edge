@@ -1,7 +1,8 @@
 """A deterministic log replay model. Never connects or writes to hardware."""
+
+import re
 from collections import deque
 from dataclasses import dataclass, field
-import re
 
 
 def number(value, lo, hi):
@@ -95,22 +96,41 @@ class Device:
         changed = before != now or was_manual != (self.manual is not None)
         beeps = 0
         if changed and before > 0:
-            self.events.append(dict(kind="END", state=STATUS[before], at=self.time,
-                                    duration=round(self.time - self.since, 3)))
+            self.events.append(
+                {
+                    "kind": "END",
+                    "state": STATUS[before],
+                    "at": self.time,
+                    "duration": round(self.time - self.since, 3),
+                }
+            )
         if changed and now > 0:
-            self.events.append(dict(kind="START", state=STATUS[now], at=self.time))
+            self.events.append({"kind": "START", "state": STATUS[now], "at": self.time})
             self.since = self.time
             beeps = now
         adc = self.adc if self.light is None else self.light
-        colors = ["yellow", "yellow"] if now < 0 else [
-            "red" if now & mask else "green" for mask in (1, 2)
-        ]
+        colors = (
+            ["yellow", "yellow"]
+            if now < 0
+            else ["red" if now & mask else "green" for mask in (1, 2)]
+        )
         display = "LIVE" if reading is not None else ("OLD" if self.measured else "--")
-        return dict(command=line, valid=valid, info=message, time=self.time, reading=reading,
-                    state=STATUS[now], display=display, colors=colors, beeps=beeps,
-                    th="手动" if self.manual is not None else "实测",
-                    light="手动" if self.light is not None else "实测",
-                    brightness=brightness(adc), adc=adc, event_count=len(self.events))
+        return {
+            "command": line,
+            "valid": valid,
+            "info": message,
+            "time": self.time,
+            "reading": reading,
+            "state": STATUS[now],
+            "display": display,
+            "colors": colors,
+            "beeps": beeps,
+            "th": "手动" if self.manual is not None else "实测",
+            "light": "手动" if self.light is not None else "实测",
+            "brightness": brightness(adc),
+            "adc": adc,
+            "event_count": len(self.events),
+        }
 
 
 def replay(text):
@@ -133,8 +153,11 @@ def explain(q):
     pairs = re.findall(pattern, q)
     if not pairs:
         # Avoid matching the '温度' suffix inside '温湿度' or decimal ranges.
-        pairs = re.findall(r"温度\s*[为是:=：]?\s*(-?\d+(?:\.\d+)?)\s*(?:℃|°C|度)?"
-                           r"[，,、\s和]*湿度\s*[为是:=：]?\s*(-?\d+(?:\.\d+)?)\s*%?", q)
+        pairs = re.findall(
+            r"温度\s*[为是:=：]?\s*(-?\d+(?:\.\d+)?)\s*(?:℃|°C|度)?"
+            r"[，,、\s和]*湿度\s*[为是:=：]?\s*(-?\d+(?:\.\d+)?)\s*%?",
+            q,
+        )
     if pairs:
         result = replay("\n".join(f"SET {t} {h}" for t, h in pairs))["steps"][-1]
         if not result["valid"]:
@@ -150,32 +173,50 @@ def explain(q):
             evidence.append("S5")
         if re.search(r"蜂鸣|响|声|报警|安静", q) or len(evidence) == 1:
             count = alarm(result["reading"])
-            text += (f"进入该状态时响 {count} 声，状态不变就不会重复响。"
-                     if count else "当前无需鸣响。")
+            text += (
+                f"进入该状态时响 {count} 声，状态不变就不会重复响。" if count else "当前无需鸣响。"
+            )
             if len(pairs) > 1 and count and result["beeps"] == 0:
                 text += "最后一次输入未触发新的一组鸣响。"
             evidence.append("S6")
         return text, evidence, result
-    if re.search(r"OLD|失效|没更新", q, re.I):
+    if re.search(r"OLD|失效|没更新", q, re.IGNORECASE):
         age = re.search(r"(\d+(?:\.\d+)?)\s*秒", q)
         if age:
             stale = float(age[1]) > 6.5
-            text = ("超过 6.5 秒的失效阈值。若此前已有有效读数，屏幕可显示 OLD；从未取得读数时显示横线。"
-                    if stale else "尚未超过 6.5 秒的阈值。仅凭这个时间间隔不能判定实测读数失效。")
+            text = (
+                "超过 6.5 秒的失效阈值。若此前已有有效读数，屏幕可显示 OLD；从未取得读数时显示横线。"
+                if stale
+                else "尚未超过 6.5 秒的阈值。仅凭这个时间间隔不能判定实测读数失效。"
+            )
             return f"间隔 {age[1]} 秒，" + text, ["S2", "S4"], None
-    if re.search(r"亮度|光照|ADC|LIGHT", q, re.I):
-        command = re.search(r"LIGHT\s+(-?\d+)(?![\d.])", q, re.I)
-        match = command or re.search(r"(?:ADC|光照|读到)[^\d\-]{0,8}(-?\d+)(?![\d.])", q, re.I)
+    if re.search(r"亮度|光照|ADC|LIGHT", q, re.IGNORECASE):
+        command = re.search(r"LIGHT\s+(-?\d+)(?![\d.])", q, re.IGNORECASE)
+        match = command or re.search(
+            r"(?:ADC|光照|读到)[^\d\-]{0,8}(-?\d+)(?![\d.])", q, re.IGNORECASE
+        )
         if match:
             n = int(match[1])
             if not 0 <= n <= 1023:
                 if command:
-                    return ("LIGHT 指令越界，保留上次有效设定。光照实测无效时才采用 3% 保底亮度。",
-                            ["S7", "S3"], None)
+                    return (
+                        "LIGHT 指令越界，保留上次有效设定。光照实测无效时才采用 3% 保底亮度。",
+                        ["S7", "S3"],
+                        None,
+                    )
                 return "实测值超出 0–1023 的范围，实测模式亮度为 3%。", ["S3"], None
-            return (f"亮度为 {brightness(n)}%。计算式为 1 + ⌊9 × {n} / 1023⌋，除法结果先向下取整。",
-                    ["S3"] + (["S7"] if command else []), None)
+            return (
+                f"亮度为 {brightness(n)}%。计算式为 1 + ⌊9 × {n} / 1023⌋，除法结果先向下取整。",
+                ["S3"] + (["S7"] if command else []),
+                None,
+            )
     if re.search(r"完整.{0,4}报警|报警.{0,4}完整", q) and re.search("最多|多少|几次", q):
-        return ("最多 8 次完整报警。缓冲区容纳 16 条记录，每对 START 与 END 占两条。"
-                "这里假设没有未结束的报警。", ["S8"], None)
+        return (
+            (
+                "最多 8 次完整报警。缓冲区容纳 16 条记录，每对 START 与 END 占两条。"
+                "这里假设没有未结束的报警。"
+            ),
+            ["S8"],
+            None,
+        )
     return None

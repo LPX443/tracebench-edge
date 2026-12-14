@@ -1,13 +1,14 @@
 """Single-user storage. Keep extracted passages, never the uploaded binary."""
-from contextlib import contextmanager
-from io import BytesIO
+
 import os
-from pathlib import Path
 import re
 import sqlite3
+from contextlib import contextmanager
+from io import BytesIO
+from pathlib import Path
 from uuid import uuid4
 
-from .search import ROOT, NOTES
+from .search import NOTES, ROOT
 
 HOME = Path(os.getenv("TRACE_HOME", str(ROOT / ".local")))
 MAX_BYTES = 3 * 1024 * 1024
@@ -22,6 +23,7 @@ def split_document(name: str, content: bytes):
     kind = Path(name).suffix.lower()
     if kind == ".pdf":
         from pypdf import PdfReader
+
         try:
             pdf = PdfReader(BytesIO(content))
             if pdf.is_encrypted or len(pdf.pages) > 40:
@@ -52,8 +54,16 @@ def split_document(name: str, content: bytes):
                 boundary = max(text.rfind(c, start + 180, end) for c in "。！？.!?")
                 if boundary >= 0:
                     end = boundary + 1
-            chunks.append(dict(id=f"P{len(chunks)+1}", section=f"第 {i} 页" if kind == ".pdf" else
-                               f"字符 {start+1}–{min(end,len(text))}", title=name, text=text[start:end]))
+            chunks.append(
+                {
+                    "id": f"P{len(chunks) + 1}",
+                    "section": f"第 {i} 页"
+                    if kind == ".pdf"
+                    else f"字符 {start + 1}–{min(end, len(text))}",
+                    "title": name,
+                    "text": text[start:end],
+                }
+            )
             if end >= len(text):
                 break
             start = end - 36
@@ -91,26 +101,31 @@ class Library:
         key = uuid4().hex
         with self.connect() as db:
             db.execute("INSERT INTO documents VALUES (?,?,?)", (key, name, len(chunks)))
-            db.executemany("INSERT INTO passages VALUES (?,?,?,?)",
-                           ((key, i, c["section"], c["text"]) for i, c in enumerate(chunks, 1)))
+            db.executemany(
+                "INSERT INTO passages VALUES (?,?,?,?)",
+                ((key, i, c["section"], c["text"]) for i, c in enumerate(chunks, 1)),
+            )
         return key
 
     def list(self):
         with self.connect() as db:
             rows = db.execute("SELECT id,name,n FROM documents ORDER BY rowid DESC").fetchall()
-        return [dict(id="device", name="环境监测设备手册", n=len(NOTES))] + [
-            dict(id=key, name=name, n=n) for key, name, n in rows
+        return [{"id": "device", "name": "环境监测设备手册", "n": len(NOTES)}] + [
+            {"id": key, "name": name, "n": n} for key, name, n in rows
         ]
 
     def get(self, key):
         if key == "device":
             return NOTES
         with self.connect() as db:
-            rows = db.execute("""SELECT pos,section,name,content FROM passages
-                              JOIN documents ON id=doc WHERE doc=? ORDER BY pos""", (key,)).fetchall()
+            rows = db.execute(
+                """SELECT pos,section,name,content FROM passages
+                              JOIN documents ON id=doc WHERE doc=? ORDER BY pos""",
+                (key,),
+            ).fetchall()
         if not rows:
             raise ValueError("找不到所选文档")
-        return [dict(id=f"P{i}", section=s, title=t, text=c) for i, s, t, c in rows]
+        return [{"id": f"P{i}", "section": s, "title": t, "text": c} for i, s, t, c in rows]
 
     def remove(self, key):
         with self.connect() as db:
