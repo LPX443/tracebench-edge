@@ -1,7 +1,6 @@
 """A deterministic log replay model. Never connects or writes to hardware."""
 from collections import deque
 from dataclasses import dataclass, field
-import math
 import re
 
 
@@ -130,7 +129,7 @@ def replay(text):
 
 def explain(q):
     """Return a grounded computation and ordered, rule-specific dependencies."""
-    pattern = r"(?i)\bSET\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)(?![.\d])"
+    pattern = r"(?i)(?<![a-z0-9])SET\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)(?![.\d])"
     pairs = re.findall(pattern, q)
     if not pairs:
         # Avoid matching the '温度' suffix inside '温湿度' or decimal ranges.
@@ -157,6 +156,13 @@ def explain(q):
                 text += "最后一次输入未触发新的一组鸣响。"
             evidence.append("S6")
         return text, evidence, result
+    if re.search(r"OLD|失效|没更新", q, re.I):
+        age = re.search(r"(\d+(?:\.\d+)?)\s*秒", q)
+        if age:
+            stale = float(age[1]) > 6.5
+            text = ("超过 6.5 秒的失效阈值。若此前已有有效读数，屏幕可显示 OLD；从未取得读数时显示横线。"
+                    if stale else "尚未超过 6.5 秒的阈值。仅凭这个时间间隔不能判定实测读数失效。")
+            return f"间隔 {age[1]} 秒，" + text, ["S2", "S4"], None
     if re.search(r"亮度|光照|ADC|LIGHT", q, re.I):
         command = re.search(r"LIGHT\s+(-?\d+)(?![\d.])", q, re.I)
         match = command or re.search(r"(?:ADC|光照|读到)[^\d\-]{0,8}(-?\d+)(?![\d.])", q, re.I)

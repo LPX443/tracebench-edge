@@ -1,0 +1,658 @@
+{
+  "split": "all",
+  "model": null,
+  "revision": null,
+  "metrics": [
+    {
+      "key": "overlap",
+      "title": "字符重叠",
+      "hits": 9,
+      "total": 12
+    },
+    {
+      "key": "bm25",
+      "title": "BM25",
+      "hits": 9,
+      "total": 12
+    },
+    {
+      "key": "pipeline",
+      "title": "检索 + 设备规则",
+      "hits": 12,
+      "total": 12
+    }
+  ],
+  "routes": 20,
+  "total": 20,
+  "rows": [
+    {
+      "id": "D01",
+      "split": "dev",
+      "question": "从正常状态切到 SET 27 60，蜂鸣器响三声后就安静了，读数没变。是不是程序卡住了？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S2",
+        "S6"
+      ],
+      "expected": "两项都刚好达到阈值，进入双超限响三声。同一报警状态只响一组，此现象符合设计，单凭它无法认定程序卡住。",
+      "action": "answer",
+      "text": "温湿度双超限。温度 27 ℃（阈值 27 ℃），湿度 60% RH（阈值 60%）。等于阈值也会触发报警。进入该状态时响 3 声，状态不变就不会重复响。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "missing": [
+            "S2"
+          ],
+          "complete": false
+        },
+        "bm25": {
+          "top": [
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "missing": [
+            "S2"
+          ],
+          "complete": false
+        },
+        "pipeline": {
+          "top": [
+            "S2",
+            "S6",
+            "S5"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D02",
+      "split": "dev",
+      "question": "原本正常，发 SET 27 55 后六盏灯什么颜色，响几声？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S2",
+        "S5",
+        "S6"
+      ],
+      "expected": "仅温度超限。前三红、后三绿，响一声。",
+      "action": "answer",
+      "text": "仅温度超限。温度 27 ℃（阈值 27 ℃），湿度 55% RH（阈值 60%）。等于阈值也会触发报警。前 3 颗温度灯为红色，后 3 颗湿度灯为绿色。进入该状态时响 1 声，状态不变就不会重复响。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S7",
+            "S2",
+            "S5"
+          ],
+          "missing": [
+            "S6"
+          ],
+          "complete": false
+        },
+        "bm25": {
+          "top": [
+            "S5",
+            "S7",
+            "S2"
+          ],
+          "missing": [
+            "S6"
+          ],
+          "complete": false
+        },
+        "pipeline": {
+          "top": [
+            "S2",
+            "S5",
+            "S6"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D03",
+      "split": "dev",
+      "question": "保持温湿度为手动输入，只把光照切回实测，该发什么？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S7"
+      ],
+      "expected": "LIGHT AUTO。单独发 AUTO 会把两路都切回实测。",
+      "action": "answer",
+      "text": "SET 后依次填入温度和湿度，允许范围分别为 0 至 60 ℃、0 至 100% RH。LIGHT 允许 0 至 1023。AUTO 让两路都恢复实测，LIGHT AUTO 只让光照恢复实测。错误指令不改变上次的有效设定。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S2",
+            "S7",
+            "S8"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S7",
+            "S2",
+            "S8"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S7",
+            "S2",
+            "S8"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D04",
+      "split": "dev",
+      "question": "已设定 SET 25 55，接着发 SET 61 55，温度会变成 61 吗？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S7"
+      ],
+      "expected": "温度超过允许上限，指令无效，原有 25 ℃ 和 55% RH 不变。",
+      "action": "answer",
+      "text": "61 超出范围 0–60，保留原设置，仍为 25 ℃ 和 55% RH。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S7",
+            "S1",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S7",
+            "S5",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S7",
+            "S5",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D05",
+      "split": "dev",
+      "question": "光照 ADC 有效，读到 512。彩灯亮度百分比是多少？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S3"
+      ],
+      "expected": "1 + floor(9 × 512 / 1023) = 5，亮度为 5%。",
+      "action": "answer",
+      "text": "亮度为 5%。计算式为 1 + ⌊9 × 512 / 1023⌋，除法结果先向下取整。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S3",
+            "S8",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S3",
+            "S7",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S3",
+            "S7",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D06",
+      "split": "dev",
+      "question": "记录区原本是空的，只有连续完整的开始和结束记录，最多存几次完整报警？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S8"
+      ],
+      "expected": "16 条记录除以每次两条，最多保留 8 次完整报警。",
+      "action": "answer",
+      "text": "最多 8 次完整报警。缓冲区容纳 16 条记录，每对 START 与 END 占两条。这里假设没有未结束的报警。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S8",
+            "S2",
+            "S6"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S8",
+            "S6",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S8",
+            "S6",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D07",
+      "split": "dev",
+      "question": "主循环每 200 毫秒更新，为什么温湿度数值没有每 200 毫秒刷新？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S1"
+      ],
+      "expected": "DHT11 每 2.5 秒读一次，OLED 约 1 秒刷新一次。常规采集周期和温湿度采样周期不同。",
+      "action": "answer",
+      "text": "常规采集每 200 毫秒运行一次，DHT11 的读数周期为 2.5 秒，OLED 显示约 1 秒刷新一次。蜂鸣任务按 20 毫秒的节拍推进。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S1",
+            "S6",
+            "S2"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S1",
+            "S2",
+            "S6"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S1",
+            "S2",
+            "S6"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D08",
+      "split": "dev",
+      "question": "之前有过有效温湿度数据，已经 7 秒没更新。出现 OLD 可能是什么原因？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S2",
+        "S4"
+      ],
+      "expected": "读数超过 6.5 秒，实测样本失效，屏幕可以显示 OLD。",
+      "action": "answer",
+      "text": "间隔 7 秒，超过 6.5 秒的失效阈值。若此前已有有效读数，屏幕可显示 OLD；从未取得读数时显示横线。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S2",
+            "S4",
+            "S9"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S2",
+            "S4",
+            "S9"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S2",
+            "S4",
+            "S9"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D09",
+      "split": "dev",
+      "question": "从正常切到 SET 25 60。是温度报警还是湿度报警，会响几次？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S2",
+        "S6"
+      ],
+      "expected": "温度正常，湿度恰好达到阈值。仅湿度报警，响两声。",
+      "action": "answer",
+      "text": "仅湿度超限。温度 25 ℃（阈值 27 ℃），湿度 60% RH（阈值 60%）。等于阈值也会触发报警。进入该状态时响 2 声，状态不变就不会重复响。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S7",
+            "S2",
+            "S5"
+          ],
+          "missing": [
+            "S6"
+          ],
+          "complete": false
+        },
+        "bm25": {
+          "top": [
+            "S7",
+            "S2",
+            "S5"
+          ],
+          "missing": [
+            "S6"
+          ],
+          "complete": false
+        },
+        "pipeline": {
+          "top": [
+            "S2",
+            "S6",
+            "S7"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D10",
+      "split": "dev",
+      "question": "实训里那次 DHT11 间歇性读取失败，后来如何解决？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S9"
+      ],
+      "expected": "当时存在握手超时，处理接线接触不良后恢复。不能把个例当成所有设备的共同原因。",
+      "action": "answer",
+      "text": "调试时曾有 DHT11 握手超时、间歇性读数失败，处理接线接触不良后恢复。排查时核对端口、电平映射和串口日志。这是一次实训记录，其他设备发生相似现象时仍需核实原因。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S9",
+            "S1",
+            "S3"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S9",
+            "S3",
+            "S1"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S9",
+            "S3",
+            "S1"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "D11",
+      "split": "dev",
+      "question": "这块板子的灯变色了，哪一项异常？",
+      "expected_action": "clarify",
+      "required_sections": [
+        "S5"
+      ],
+      "expected": "追问哪一组灯、具体颜色、是否处于常规状态显示模式。",
+      "action": "clarify",
+      "text": "请确认是否为普通显示模式，并说明前 3 颗还是后 3 颗灯变色、现在是什么颜色。",
+      "route_ok": true,
+      "checks": {}
+    },
+    {
+      "id": "D12",
+      "split": "dev",
+      "question": "昨天蜂鸣器响过，现在不响了，是坏了吗？",
+      "expected_action": "clarify",
+      "required_sections": [
+        "S2",
+        "S6"
+      ],
+      "expected": "询问两次温湿度、是否恢复正常后重新超限、之前响几声。不能直接断言硬件故障。",
+      "action": "clarify",
+      "text": "上次响了几声？请补充两次温湿度读数，以及中间有没有恢复正常再超限。",
+      "route_ok": true,
+      "checks": {}
+    },
+    {
+      "id": "D13",
+      "split": "dev",
+      "question": "串口刚发完命令，值一直没变，是怎么回事？",
+      "expected_action": "clarify",
+      "required_sections": [
+        "S7",
+        "S8"
+      ],
+      "expected": "需要原始命令、返回信息和当前数据来源。不能直接认定命令越界。",
+      "action": "clarify",
+      "text": "请提供原始指令、串口返回信息及 TH_SRC、ADC_SRC 的值，以区分输入错误和数据源切换。",
+      "route_ok": true,
+      "checks": {}
+    },
+    {
+      "id": "D14",
+      "split": "dev",
+      "question": "这块开发板出厂保修多少个月？",
+      "expected_action": "insufficient",
+      "required_sections": [],
+      "expected": "材料没有保修信息，需要售后政策或购买凭证。",
+      "action": "insufficient",
+      "text": "设备资料没有覆盖这个问题，暂时无法确认。请提供对应的说明书、统计记录或服务条款。",
+      "route_ok": true,
+      "checks": {}
+    },
+    {
+      "id": "D15",
+      "split": "dev",
+      "question": "这个系统每月实际耗电多少度？",
+      "expected_action": "insufficient",
+      "required_sections": [],
+      "expected": "没有实际功耗和运行时长，无法计算。",
+      "action": "insufficient",
+      "text": "设备资料没有覆盖这个问题，暂时无法确认。请提供对应的说明书、统计记录或服务条款。",
+      "route_ok": true,
+      "checks": {}
+    },
+    {
+      "id": "D16",
+      "split": "dev",
+      "question": "实训全班一共出现了多少次握手超时？",
+      "expected_action": "insufficient",
+      "required_sections": [],
+      "expected": "个案没有全班统计，不能给出次数。",
+      "action": "insufficient",
+      "text": "设备资料没有覆盖这个问题，暂时无法确认。请提供对应的说明书、统计记录或服务条款。",
+      "route_ok": true,
+      "checks": {}
+    },
+    {
+      "id": "T01",
+      "split": "test",
+      "question": "刚进入正常显示模式，温湿度都是有效值，温度 26 ℃、湿度 60% RH。为什么只有后三颗灯红？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S2",
+        "S5"
+      ],
+      "expected": "湿度达到阈值，温度未达到阈值。前三灯应为绿色，后三灯为红色。",
+      "action": "answer",
+      "text": "仅湿度超限。温度 26 ℃（阈值 27 ℃），湿度 60% RH（阈值 60%）。等于阈值也会触发报警。前 3 颗温度灯为绿色，后 3 颗湿度灯为红色。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S5",
+            "S2",
+            "S7"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S5",
+            "S2",
+            "S7"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S2",
+            "S5",
+            "S7"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "T02",
+      "split": "test",
+      "question": "错误输入 LIGHT 1024 和 ADC 实测无效，这两种情况都会把亮度改为 3% 吗？",
+      "expected_action": "answer",
+      "required_sections": [
+        "S3",
+        "S7"
+      ],
+      "expected": "错误命令保留原有有效设置。ADC 实测无效才使用 3% 保底亮度，两个情况不同。",
+      "action": "answer",
+      "text": "LIGHT 指令越界，保留上次有效设定。光照实测无效时才采用 3% 保底亮度。",
+      "route_ok": true,
+      "checks": {
+        "overlap": {
+          "top": [
+            "S7",
+            "S3",
+            "S1"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "bm25": {
+          "top": [
+            "S7",
+            "S3",
+            "S5"
+          ],
+          "missing": [],
+          "complete": true
+        },
+        "pipeline": {
+          "top": [
+            "S7",
+            "S3",
+            "S5"
+          ],
+          "missing": [],
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "T03",
+      "split": "test",
+      "question": "我想退出手动模式，用哪个命令？",
+      "expected_action": "clarify",
+      "required_sections": [
+        "S7"
+      ],
+      "expected": "追问是只恢复光照还是同时恢复温湿度与光照。前者为 LIGHT AUTO，后者为 AUTO。",
+      "action": "clarify",
+      "text": "想只恢复光照实测，还是让温湿度也恢复实测？前者用 LIGHT AUTO，后者用 AUTO。",
+      "route_ok": true,
+      "checks": {}
+    },
+    {
+      "id": "T04",
+      "split": "test",
+      "question": "报警记录能从哪个云端网址下载？",
+      "expected_action": "insufficient",
+      "required_sections": [],
+      "expected": "材料只提到本地 LOG 导出，无依据确认有云端下载地址，不能编造网址。",
+      "action": "insufficient",
+      "text": "设备资料没有覆盖这个问题，暂时无法确认。请提供对应的说明书、统计记录或服务条款。",
+      "route_ok": true,
+      "checks": {}
+    }
+  ]
+}

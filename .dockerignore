@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!tracebench/
+!tracebench/*.py
+!static/
+!static/*
+!data/
+!data/*.json
+!data/*.py
+!samples/
+!samples/*.txt

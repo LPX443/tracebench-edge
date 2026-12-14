@@ -42,4 +42,3 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--split',choices=['dev','test'],default='dev')
     run(ap.parse_args().split)
-
