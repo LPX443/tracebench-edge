@@ -1,0 +1,14 @@
+.local/
+.env*
+.venv*/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.sqlite*
+*.log
+*.onnx
+*.gguf
+*.pdf
+*.docx
+*.py[cod]
+.DS_Store
