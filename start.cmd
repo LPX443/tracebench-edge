@@ -15,7 +15,7 @@ if /i "%~1"=="bge" (
   "%P%" -m pip install -r requirements-bge.txt || goto fail
   "%P%" -m tracebench.embeddings || goto fail
 ) else (
-  "%P%" -c "import fastapi, uvicorn, python_multipart, pypdf" 2>nul || "%P%" -m pip install -r requirements.txt || goto fail
+  "%P%" -c "import fastapi, uvicorn, python_multipart, pypdf, langgraph.graph" 2>nul || "%P%" -m pip install -r requirements.txt || goto fail
 )
 "%P%" -m tracebench --open
 if errorlevel 1 goto fail

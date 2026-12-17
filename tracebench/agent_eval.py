@@ -56,6 +56,7 @@ def evaluate(agent):
                 "plan": plan,
                 "text": result["text"],
                 "trace": trace,
+                "workflow": result["workflow"],
                 "advice": result["advice"],
                 "status": result["status"],
                 "ms": result["elapsed_ms"],
@@ -115,7 +116,12 @@ def workflows(agent):
                 "name": name,
                 "passed": bool(ok),
                 "conversation": [
-                    {"question": t["question"], "answer": t["text"], "plan": t["plan"]}
+                    {
+                        "question": t["question"],
+                        "workflow": t["workflow"],
+                        "answer": t["text"],
+                        "plan": t["plan"],
+                    }
                     for t in turns
                 ],
             }

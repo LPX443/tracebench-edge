@@ -113,6 +113,7 @@ const agentPage = (() => {
     if(!t)return "";
     return `<section class="card a-timeline">
     <div class="row"><h2>工具调用</h2><small>${offline?"实测 ":""}${t.elapsed_ms} ms</small></div>
+    ${t.workflow?.length?'<p class="help" style="overflow-wrap:anywhere">LangGraph　'+esc(t.workflow.join(" → "))+'</p>':""}
     ${t.trace.map((x,i)=>`<details><summary><b>${i+1}</b><span>${esc(names[x.tool])}<small>${esc(x.result)}</small></span></summary><pre>${stringify(x.args)}</pre></details>`).join("")}
     ${t.trace.length?"":'<p class="help">本轮未执行工具。</p>'}
     <div class="divider row"><small>${esc(t.plan.model?(t.plan.warning?"已校验并修正计划":"已校验模型计划"):"规则规划")}</small><button class="textbtn" data-act="plan">查看决策 ↗</button></div>

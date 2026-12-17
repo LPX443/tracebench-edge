@@ -2,10 +2,13 @@
 
 import re
 import time
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
 
 from .answer import ask, ordered
 from .device import replay
-from .planner import ERRORS, decide, inputs, wants_ticket
+from .planner import ERRORS, Plan, decide, inputs, wants_ticket
 from .search import sorted_scores
 
 TOPIC_IDS = {
@@ -114,19 +117,104 @@ def explain_missing(q):
     return "请补充事件编号（如 E102）或原始指令，我需要先核实记录。"
 
 
+class WorkflowState(TypedDict, total=False):
+    sid: str
+    question: str
+    use_model: bool
+    started: float
+    version: int
+    prev: dict
+    plan: Plan
+    turn: dict
+    context: dict
+    draft: dict | None
+    commands: list[str]
+    evidence_bundle: dict
+    path: list[str]
+
+
+def record(turn, tool, args, out):
+    turn["trace"].append({"tool": tool, "args": args, "result": out})
+
+
+def working_turn(state):
+    turn = state["turn"]
+    return {**turn, "trace": list(turn["trace"])}
+
+
 class Agent:
     def __init__(self, store, index, model=None):
         self.store = store
         self.index = index
         self.model = model
 
+        graph = StateGraph(WorkflowState)
+        nodes = {
+            "plan": self._plan,
+            "clarify": self._clarify,
+            "draft": self._draft,
+            "event": self._event,
+            "replay": self._replay,
+            "manual": self._manual,
+            "compose": self._compose,
+            "persist": self._persist,
+        }
+
+        def tracked(name, handler):
+            def run(state):
+                path = [*state.get("path", []), name]
+                return {**handler({**state, "path": path}), "path": path}
+
+            return run
+
+        for name, handler in nodes.items():
+            graph.add_node(name, tracked(name, handler))
+        graph.add_edge(START, "plan")
+        graph.add_conditional_edges(
+            "plan",
+            lambda s: s["plan"].name,
+            {
+                "clarify": "clarify",
+                "unsupported": "clarify",
+                "event": "event",
+                "replay": "replay",
+                "manual": "manual",
+                "draft": "draft",
+            },
+        )
+        graph.add_conditional_edges(
+            "event",
+            lambda s: "replay" if s.get("commands") else "persist",
+            ["replay", "persist"],
+        )
+        graph.add_conditional_edges(
+            "manual",
+            lambda s: "compose" if s.get("evidence_bundle") else "persist",
+            ["compose", "persist"],
+        )
+        graph.add_edge("replay", "compose")
+        for name in ("draft", "clarify", "compose"):
+            graph.add_edge(name, "persist")
+        graph.add_edge("persist", END)
+        self.workflow = graph.compile()
+
     def respond(self, sid, question, use_model=True):
         q = question.strip()
         if not q or len(q) > 320:
             raise ValueError("请输入 1–320 个字符")
-        started = time.perf_counter()
+        return self.workflow.invoke(
+            {
+                "sid": sid,
+                "question": q,
+                "use_model": use_model,
+                "started": time.perf_counter(),
+            }
+        )["turn"]
+
+    def _plan(self, state):
+        sid, q = state["sid"], state["question"]
         version, prev = self.store.context(sid)
-        model = self.model if use_model else None
+        model = self.model if state["use_model"] else None
         plan, meta = decide(q, prev, model)
         turn = {
             "question": q,
@@ -139,115 +227,172 @@ class Agent:
             "simulation": None,
             "status": "answer",
         }
+        return {
+            "version": version,
+            "prev": prev,
+            "plan": plan,
+            "turn": turn,
+            "context": {},
+            "draft": None,
+        }
+
+    def _clarify(self, state):
+        q, plan, turn = state["question"], state["plan"], working_turn(state)
         context = {}
-        draft = None
+        turn["status"] = plan.name
+        turn["text"] = (
+            explain_missing(q)
+            if plan.name == "clarify"
+            else "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。"
+        )
+        if plan.name == "clarify":
+            context = {"awaiting": q, "wants_draft": wants_ticket(q)}
+        return {"turn": turn, "context": context}
 
-        def record(tool, args, out):
-            turn["trace"].append({"tool": tool, "args": args, "result": out})
+    def _draft(self, state):
+        turn, prev = working_turn(state), state["prev"]
+        context = prev
+        draft = prev["diagnosis"]
+        turn.update(
+            text="已根据上一次诊断准备工单草稿。核对内容后再确认，工单只保存在本机。",
+            diagnosis=draft,
+            evidence=[self.index().docs[i] for i in draft["citations"]],
+        )
+        record(turn, "draft", {"source": draft["source"]}, "待人工确认")
+        return {"turn": turn, "context": context, "draft": draft}
 
-        def finish():
-            turn["elapsed_ms"] = round((time.perf_counter() - started) * 1000)
-            self.store.append(sid, version, context, turn, draft)
-            return turn
-
-        if plan.name in {"clarify", "unsupported"}:
-            turn["status"] = plan.name
-            turn["text"] = (
-                explain_missing(q)
-                if plan.name == "clarify"
-                else "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。"
-            )
-            if plan.name == "clarify":
-                context = {"awaiting": q, "wants_draft": wants_ticket(q)}
-            return finish()
-        if plan.name == "draft":
-            context = prev
-            draft = prev["diagnosis"]
+    def _event(self, state):
+        turn, plan = working_turn(state), state["plan"]
+        key = plan.args["event_id"]
+        event = self.store.event(key)
+        if not event:
+            record(turn, "event", plan.args, "未找到记录")
             turn.update(
-                text="已根据上一次诊断准备工单草稿。核对内容后再确认，工单只保存在本机。",
-                diagnosis=draft,
-                evidence=[self.index().docs[i] for i in draft["citations"]],
+                status="clarify",
+                text=f"未找到 {key}。请检查编号，示例库中可查询 E101 至 E106。",
             )
-            record("draft", {"source": draft["source"]}, "待人工确认")
-            return finish()
+            context = {"awaiting": "请核对事件编号"}
+            return {"turn": turn, "context": context}
+        turn["event"] = event
+        commands = event["commands"]
+        record(
+            turn,
+            "event",
+            plan.args,
+            f"{event['device']} · {event['title']}，共 {len(commands)} 步",
+        )
+        return {"turn": turn, "commands": commands}
 
-        required = []
-        commands = None
-        event = None
+    def _replay(self, state):
+        q, prev, turn = state["question"], state["prev"], working_turn(state)
+        commands = state.get("commands") or state["plan"].args["commands"]
+        event = turn["event"]
         index = self.index()
         combined = (prev.get("awaiting", "") + " " + q).strip()[:640]
-        if plan.name == "event":
-            key = plan.args["event_id"]
-            event = self.store.event(key)
-            if not event:
-                record("event", plan.args, "未找到记录")
-                turn.update(
-                    status="clarify",
-                    text=f"未找到 {key}。请检查编号，示例库中可查询 E101 至 E106。",
-                )
-                context = {"awaiting": "请核对事件编号"}
-                return finish()
-            turn["event"] = event
-            commands = event["commands"]
-            record(
-                "event",
-                plan.args,
-                f"{event['device']} · {event['title']}，共 {len(commands)} 步",
-            )
-        elif plan.name == "replay":
-            commands = plan.args["commands"]
+        data = replay("\n".join(commands))
+        rows = data["steps"]
+        turn["simulation"] = data
+        record(
+            turn,
+            "replay",
+            {"commands": commands},
+            f"{len(rows)} 步，{sum(not r['valid'] for r in rows)} 条无效指令",
+        )
+        required = evidence_for(rows)
+        facts, tip = summarize(data)
+        if event:
+            facts = f"{event['id']}　" + facts
+        topic = " ".join(index.docs[k]["title"] for k in required)
+        scores = index.rank(f"{combined} {topic}")
+        mode = "hybrid" if index.encoder else "bm25"
+        ranked = sorted_scores(scores[mode])[:3]
+        ids = ordered(required, ranked)[: max(2, len(required))]
+        title = event["title"] if event else "指令回放核对"
+        return {
+            "turn": turn,
+            "commands": commands,
+            "evidence_bundle": {
+                "ids": ids,
+                "required": required,
+                "facts": facts,
+                "tip": tip,
+                "title": title,
+                "mode": mode,
+                "ranked": ranked,
+                "docs": index.docs,
+            },
+        }
 
-        if commands:
-            data = replay("\n".join(commands))
-            rows = data["steps"]
-            turn["simulation"] = data
-            record(
-                "replay",
-                {"commands": commands},
-                f"{len(rows)} 步，{sum(not r['valid'] for r in rows)} 条无效指令",
+    def _manual(self, state):
+        q, plan, turn = state["question"], state["plan"], working_turn(state)
+        index = self.index()
+        context = {}
+        topic = plan.args["topic"]
+        response = ask(index, q, device=True)
+        if response["action"] != "answer":
+            turn.update(
+                text=response["text"],
+                status=response["action"],
+                evidence=response["evidence"],
             )
-            required = evidence_for(rows)
-            facts, tip = summarize(data)
-            if event:
-                facts = f"{event['id']}　" + facts
-            topic = " ".join(index.docs[k]["title"] for k in required)
-            scores = index.rank(f"{combined} {topic}")
-            mode = "hybrid" if index.encoder else "bm25"
-            ranked = sorted_scores(scores[mode])[:3]
-            ids = ordered(required, ranked)[: max(2, len(required))]
-            title = event["title"] if event else "指令回放核对"
-        else:
-            topic = plan.args["topic"]
-            response = ask(index, q, device=True)
-            if response["action"] != "answer":
-                turn.update(
-                    text=response["text"],
-                    status=response["action"],
-                    evidence=response["evidence"],
-                )
-                record("manual", plan.args, response["label"])
-                if response["action"] == "clarify":
-                    context = {"awaiting": q}
-                return finish()
-            mode = response["method"]
-            ranked = response["ranking"]
-            required = (
-                [x["id"] for x in response["evidence"]]
-                if response["engine"] == "规则计算"
-                else [TOPIC_IDS[topic]]
+            record(turn, "manual", plan.args, response["label"])
+            if response["action"] == "clarify":
+                context = {"awaiting": q}
+            return {"turn": turn, "context": context}
+        mode = response["method"]
+        ranked = response["ranking"]
+        required = (
+            [x["id"] for x in response["evidence"]]
+            if response["engine"] == "规则计算"
+            else [TOPIC_IDS[topic]]
+        )
+        ids = ordered(required, ranked)[:3]
+        facts = (
+            response["text"]
+            if response["engine"] == "规则计算"
+            else index.docs[ids[0]]["text"]
+        )
+        title = index.docs[ids[0]]["title"]
+        tip = "请逐条核对原文。如果需要分析具体情况，请补充事件编号或原始指令。"
+        return {
+            "turn": turn,
+            "evidence_bundle": {
+                "ids": ids,
+                "required": required,
+                "facts": facts,
+                "tip": tip,
+                "title": title,
+                "mode": mode,
+                "ranked": ranked,
+                "docs": index.docs,
+            },
+        }
+
+    def _compose(self, state):
+        turn = working_turn(state)
+        prev, q, meta = state["prev"], state["question"], turn["plan"]
+        event, commands = turn["event"], state.get("commands")
+        model = self.model if state["use_model"] else None
+        draft = None
+        bundle = state["evidence_bundle"]
+        ids, required, facts, tip, title, mode, ranked, docs = (
+            bundle[k]
+            for k in (
+                "ids",
+                "required",
+                "facts",
+                "tip",
+                "title",
+                "mode",
+                "ranked",
+                "docs",
             )
-            ids = ordered(required, ranked)[:3]
-            facts = (
-                response["text"]
-                if response["engine"] == "规则计算"
-                else index.docs[ids[0]]["text"]
-            )
-            title = index.docs[ids[0]]["title"]
-            tip = "请逐条核对原文。如果需要分析具体情况，请补充事件编号或原始指令。"
-        evidence = [index.docs[i] for i in ids]
+        )
+        evidence = [docs[i] for i in ids]
         turn["evidence"] = evidence
         turn["text"] = facts
         record(
+            turn,
             "manual",
             {"method": mode, "ranked": ranked, "required": required},
             "引用 " + "、".join(ids),
@@ -267,7 +412,7 @@ class Agent:
                 elif commands and "鸣响" in facts:
                     focus = ["S6", "S2"]
                 suggestion = model.advise(
-                    q, facts, [index.docs[i] for i in focus if i in ids]
+                    q, facts, [docs[i] for i in focus if i in ids]
                 )
                 turn["advice"] = {**suggestion, "source": "模型建议"}
             except TimeoutError:
@@ -295,5 +440,14 @@ class Agent:
             prev.get("wants_draft") and not re.search("不用|取消|先别|不要", q)
         ):
             draft = diagnosis
-            record("draft", {"source": source}, "草稿已准备，待人工确认")
-        return finish()
+            record(turn, "draft", {"source": source}, "草稿已准备，待人工确认")
+        return {"turn": turn, "context": context, "draft": draft}
+
+    def _persist(self, state):
+        turn = working_turn(state)
+        turn["workflow"] = state["path"]
+        turn["elapsed_ms"] = round((time.perf_counter() - state["started"]) * 1000)
+        self.store.append(
+            state["sid"], state["version"], state["context"], turn, state["draft"]
+        )
+        return {"turn": turn}

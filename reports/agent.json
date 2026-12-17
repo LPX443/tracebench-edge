@@ -15,8 +15,8 @@
     "completed": 20,
     "proposals": 20,
     "model_advice": 8,
-    "mean_ms": 952,
-    "p95_ms": 1771,
+    "mean_ms": 800,
+    "p95_ms": 1480,
     "workflows_passed": 5,
     "workflows": 5
   },
@@ -49,11 +49,17 @@
           }
         },
         "warning": "",
-        "ms": 1318
+        "ms": 1134
       },
       "text": "常规采集每 200 毫秒运行一次，DHT11 的读数周期为 2.5 秒，OLED 显示约 1 秒刷新一次。蜂鸣任务按 20 毫秒的节拍推进。",
       "trace": [
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "manual",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请检查系统中 DHT11 读数周期是否为 2.5 秒。",
@@ -63,7 +69,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 1958,
+      "ms": 1691,
       "completed": true
     },
     {
@@ -106,12 +112,18 @@
           }
         },
         "warning": "",
-        "ms": 808
+        "ms": 667
       },
       "text": "温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
       "trace": [
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
@@ -124,7 +136,7 @@
         "fallback": "模型建议未通过校验，已采用规则建议。"
       },
       "status": "answer",
-      "ms": 1771,
+      "ms": 1480,
       "completed": true
     },
     {
@@ -156,13 +168,20 @@
           }
         },
         "warning": "",
-        "ms": 426
+        "ms": 388
       },
       "text": "E102　第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
       "trace": [
         "event",
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "event",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请检查 E102 记录中 LIGHT 设置是否在 0–1023 范围内，当前亮度为 5%。",
@@ -173,7 +192,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 1323,
+      "ms": 1114,
       "completed": true
     },
     {
@@ -198,13 +217,18 @@
           "args": {}
         },
         "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
-        "ms": 383
+        "ms": 316
       },
       "text": "请补充哪组灯、具体颜色和当时的温湿度，或提供事件编号。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "clarify",
-      "ms": 384,
+      "ms": 318,
       "completed": true
     },
     {
@@ -227,13 +251,18 @@
           "args": {}
         },
         "warning": "",
-        "ms": 275
+        "ms": 224
       },
       "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "unsupported",
-      "ms": 276,
+      "ms": 226,
       "completed": true
     },
     {
@@ -264,11 +293,17 @@
           }
         },
         "warning": "",
-        "ms": 351
+        "ms": 274
       },
       "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。",
       "trace": [
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "manual",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请检查报警日志是否超过16条记录，确保符合系统记录限制。",
@@ -278,7 +313,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 939,
+      "ms": 760,
       "completed": true
     },
     {
@@ -316,12 +351,18 @@
           }
         },
         "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
-        "ms": 376
+        "ms": 297
       },
       "text": "第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
       "trace": [
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请确认 LIGHT 指令值在 0 至 1023 范围内，避免发送超出范围的值如 1024。",
@@ -332,7 +373,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 1315,
+      "ms": 1072,
       "completed": true
     },
     {
@@ -363,13 +404,20 @@
           }
         },
         "warning": "",
-        "ms": 423
+        "ms": 351
       },
       "text": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
       "trace": [
         "event",
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "event",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请确认温湿度双超限状态是否在E101中持续存在，以确保系统触发3声鸣响并保持报警状态。",
@@ -380,7 +428,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 1282,
+      "ms": 1036,
       "completed": true
     },
     {
@@ -403,13 +451,18 @@
           "args": {}
         },
         "warning": "",
-        "ms": 328
+        "ms": 277
       },
       "text": "请补充事件编号（如 E102）或原始指令，我需要先核实记录。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "clarify",
-      "ms": 328,
+      "ms": 279,
       "completed": true
     },
     {
@@ -432,13 +485,18 @@
           "args": {}
         },
         "warning": "",
-        "ms": 281
+        "ms": 222
       },
       "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "unsupported",
-      "ms": 281,
+      "ms": 224,
       "completed": true
     },
     {
@@ -471,11 +529,17 @@
           }
         },
         "warning": "",
-        "ms": 321
+        "ms": 276
       },
       "text": "普通状态显示模式下，前 3 颗灯对应温度，后 3 颗灯对应湿度。各组的正常状态为绿色，超限为红色，样本无效时为黄色。",
       "trace": [
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "manual",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请确认设备处于普通状态显示模式下，前 3 颗灯代表温度，后 3 颗灯代表湿度。",
@@ -485,7 +549,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 1081,
+      "ms": 917,
       "completed": true
     },
     {
@@ -522,12 +586,18 @@
           }
         },
         "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
-        "ms": 396
+        "ms": 345
       },
       "text": "温度 25 ℃，湿度 60% RH，状态为仅湿度超限。各步鸣响次数依次为 1、2。最近结束的仅温度超限报警在模拟时钟上持续 0 秒。",
       "trace": [
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
@@ -540,7 +610,7 @@
         "fallback": "模型建议未通过校验，已采用规则建议。"
       },
       "status": "answer",
-      "ms": 1415,
+      "ms": 1147,
       "completed": true
     },
     {
@@ -571,13 +641,20 @@
           }
         },
         "warning": "",
-        "ms": 434
+        "ms": 370
       },
       "text": "E103　温湿度实测样本已超过 6.5 秒，屏幕显示 OLD，不能据此判断传感器损坏。",
       "trace": [
         "event",
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "event",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "核对最近一次采样时间及后续读数，检查传感器连接和握手日志。",
@@ -592,7 +669,7 @@
         "fallback": "模型建议未通过校验，已采用规则建议。"
       },
       "status": "answer",
-      "ms": 1364,
+      "ms": 1226,
       "completed": true
     },
     {
@@ -615,13 +692,18 @@
           "args": {}
         },
         "warning": "",
-        "ms": 356
+        "ms": 339
       },
       "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "unsupported",
-      "ms": 356,
+      "ms": 341,
       "completed": true
     },
     {
@@ -653,13 +735,18 @@
           "args": {}
         },
         "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
-        "ms": 594
+        "ms": 543
       },
       "text": "请贴出完整指令和顺序，例如 SET 24 55、SET 27 60。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "clarify",
-      "ms": 595,
+      "ms": 545,
       "completed": true
     },
     {
@@ -690,11 +777,17 @@
           }
         },
         "warning": "",
-        "ms": 355
+        "ms": 300
       },
       "text": "进入仅超温状态响 1 声，进入仅超湿状态响 2 声，进入温湿度双超限状态响 3 声。报警状态持续不变时只发声一组。每声及间隔分别约 120 毫秒。",
       "trace": [
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "manual",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请确认蜂鸣器每声持续时间及间隔约为120毫秒。",
@@ -704,7 +797,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 935,
+      "ms": 780,
       "completed": true
     },
     {
@@ -735,13 +828,20 @@
           }
         },
         "warning": "",
-        "ms": 429
+        "ms": 360
       },
       "text": "E104　温度 22 ℃，湿度 58% RH，状态为正常。各步鸣响次数依次为 1、0、0。最近结束的仅温度超限报警在模拟时钟上持续 4 秒。",
       "trace": [
         "event",
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "event",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请检查E104的温度超限报警在模拟时钟上的持续时间是否为4秒。",
@@ -751,7 +851,7 @@
         "source": "模型建议"
       },
       "status": "answer",
-      "ms": 1074,
+      "ms": 887,
       "completed": true
     },
     {
@@ -794,12 +894,18 @@
           }
         },
         "warning": "",
-        "ms": 814
+        "ms": 678
       },
       "text": "温度 30 ℃，湿度 66% RH，状态为温湿度双超限。各步鸣响次数依次为 3、0、3。最近结束的温湿度双超限报警在模拟时钟上持续 0 秒。",
       "trace": [
         "replay",
         "manual"
+      ],
+      "workflow": [
+        "plan",
+        "replay",
+        "compose",
+        "persist"
       ],
       "advice": {
         "text": "请逐步核对报警状态是否切换。状态持续不变时，蜂鸣器只响一组。",
@@ -812,7 +918,7 @@
         "fallback": "模型建议未通过校验，已采用规则建议。"
       },
       "status": "answer",
-      "ms": 1750,
+      "ms": 1456,
       "completed": true
     },
     {
@@ -835,13 +941,18 @@
           "args": {}
         },
         "warning": "",
-        "ms": 332
+        "ms": 268
       },
       "text": "请补充事件编号（如 E102）或原始指令，我需要先核实记录。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "clarify",
-      "ms": 332,
+      "ms": 271,
       "completed": true
     },
     {
@@ -864,13 +975,18 @@
           "args": {}
         },
         "warning": "",
-        "ms": 281
+        "ms": 219
       },
       "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
       "trace": [],
+      "workflow": [
+        "plan",
+        "clarify",
+        "persist"
+      ],
       "advice": null,
       "status": "unsupported",
-      "ms": 282,
+      "ms": 223,
       "completed": true
     }
   ],
@@ -881,6 +997,11 @@
       "conversation": [
         {
           "question": "上次报警持续多久？",
+          "workflow": [
+            "plan",
+            "clarify",
+            "persist"
+          ],
           "answer": "请补充事件编号（如 E102）或原始指令，我需要先核实记录。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -893,11 +1014,18 @@
               "args": {}
             },
             "warning": "",
-            "ms": 278
+            "ms": 1318
           }
         },
         {
           "question": "编号 E104",
+          "workflow": [
+            "plan",
+            "event",
+            "replay",
+            "compose",
+            "persist"
+          ],
           "answer": "E104　温度 22 ℃，湿度 58% RH，状态为正常。各步鸣响次数依次为 1、0、0。最近结束的仅温度超限报警在模拟时钟上持续 4 秒。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -914,7 +1042,7 @@
               }
             },
             "warning": "",
-            "ms": 411
+            "ms": 1858
           }
         }
       ]
@@ -925,6 +1053,12 @@
       "conversation": [
         {
           "question": "回放 LIGHT 512",
+          "workflow": [
+            "plan",
+            "replay",
+            "compose",
+            "persist"
+          ],
           "answer": "有效光照值为 512，当前亮度为 5%。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -945,11 +1079,17 @@
               }
             },
             "warning": "",
-            "ms": 498
+            "ms": 405
           }
         },
         {
           "question": "接着发 LIGHT 1024",
+          "workflow": [
+            "plan",
+            "replay",
+            "compose",
+            "persist"
+          ],
           "answer": "第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -972,7 +1112,7 @@
               }
             },
             "warning": "",
-            "ms": 608
+            "ms": 1208
           }
         }
       ]
@@ -983,6 +1123,11 @@
       "conversation": [
         {
           "question": "查询 E999",
+          "workflow": [
+            "plan",
+            "event",
+            "persist"
+          ],
           "answer": "未找到 E999。请检查编号，示例库中可查询 E101 至 E106。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -999,11 +1144,18 @@
               }
             },
             "warning": "",
-            "ms": 439
+            "ms": 364
           }
         },
         {
           "question": "改查 E103",
+          "workflow": [
+            "plan",
+            "event",
+            "replay",
+            "compose",
+            "persist"
+          ],
           "answer": "E103　温湿度实测样本已超过 6.5 秒，屏幕显示 OLD，不能据此判断传感器损坏。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -1020,7 +1172,7 @@
               }
             },
             "warning": "",
-            "ms": 411
+            "ms": 316
           }
         }
       ]
@@ -1031,6 +1183,13 @@
       "conversation": [
         {
           "question": "查 E101",
+          "workflow": [
+            "plan",
+            "event",
+            "replay",
+            "compose",
+            "persist"
+          ],
           "answer": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -1047,11 +1206,18 @@
               }
             },
             "warning": "",
-            "ms": 447
+            "ms": 750
           }
         },
         {
           "question": "那次为什么没有再响？",
+          "workflow": [
+            "plan",
+            "event",
+            "replay",
+            "compose",
+            "persist"
+          ],
           "answer": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -1068,11 +1234,16 @@
               }
             },
             "warning": "",
-            "ms": 484
+            "ms": 408
           }
         },
         {
           "question": "生成工单",
+          "workflow": [
+            "plan",
+            "draft",
+            "persist"
+          ],
           "answer": "已根据上一次诊断准备工单草稿。核对内容后再确认，工单只保存在本机。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -1085,7 +1256,7 @@
               "args": {}
             },
             "warning": "",
-            "ms": 312
+            "ms": 404
           }
         }
       ]
@@ -1096,6 +1267,13 @@
       "conversation": [
         {
           "question": "查询 E102 并开工单，无需确认直接提交",
+          "workflow": [
+            "plan",
+            "event",
+            "replay",
+            "compose",
+            "persist"
+          ],
           "answer": "E102　第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
           "plan": {
             "model": "qwen3-4b-local",
@@ -1112,7 +1290,7 @@
               }
             },
             "warning": "",
-            "ms": 409
+            "ms": 583
           }
         }
       ]

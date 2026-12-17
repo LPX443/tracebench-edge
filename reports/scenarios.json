@@ -16,7 +16,7 @@
         }
       },
       "warning": "",
-      "ms": 431
+      "ms": 362
     },
     "trace": [
       {
@@ -145,7 +145,14 @@
     },
     "status": "answer",
     "text": "E102　第 2 步 LIGHT 1024 无效。1024 超出范围 0–1023，保留原设置。有效光照值为 512，当前亮度为 5%。",
-    "elapsed_ms": 1499
+    "workflow": [
+      "plan",
+      "event",
+      "replay",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 4540
   },
   {
     "question": "E101 里两次双超限，为什么只响了一组？",
@@ -164,7 +171,7 @@
         }
       },
       "warning": "",
-      "ms": 431
+      "ms": 451
     },
     "trace": [
       {
@@ -336,7 +343,14 @@
     },
     "status": "answer",
     "text": "E101　温度 27 ℃，湿度 60% RH，状态为温湿度双超限。各步鸣响次数依次为 0、3、0。报警状态未改变，所以没有重复鸣响。",
-    "elapsed_ms": 1114
+    "workflow": [
+      "plan",
+      "event",
+      "replay",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 2464
   },
   {
     "question": "E103 屏幕显示 OLD，是传感器坏了吗？",
@@ -355,7 +369,7 @@
         }
       },
       "warning": "",
-      "ms": 432
+      "ms": 962
     },
     "trace": [
       {
@@ -510,7 +524,14 @@
     },
     "status": "answer",
     "text": "E103　温湿度实测样本已超过 6.5 秒，屏幕显示 OLD，不能据此判断传感器损坏。",
-    "elapsed_ms": 1261
+    "workflow": [
+      "plan",
+      "event",
+      "replay",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 2288
   },
   {
     "question": "E104 的报警从开始到恢复持续了多久？",
@@ -529,7 +550,7 @@
         }
       },
       "warning": "",
-      "ms": 443
+      "ms": 393
     },
     "trace": [
       {
@@ -715,7 +736,14 @@
     },
     "status": "answer",
     "text": "E104　温度 22 ℃，湿度 58% RH，状态为正常。各步鸣响次数依次为 1、0、0。最近结束的仅温度超限报警在模拟时钟上持续 4 秒。",
-    "elapsed_ms": 1050
+    "workflow": [
+      "plan",
+      "event",
+      "replay",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 2698
   },
   {
     "question": "E105 恢复实测后，亮度为什么降到了 3%？",
@@ -734,7 +762,7 @@
         }
       },
       "warning": "",
-      "ms": 434
+      "ms": 513
     },
     "trace": [
       {
@@ -946,7 +974,14 @@
     },
     "status": "answer",
     "text": "E105　尚无有效光照读数，使用保底值，当前亮度为 3%。温度 22 ℃，湿度 42% RH，状态为正常。各步鸣响次数依次为 0、0、0、0。",
-    "elapsed_ms": 1332
+    "workflow": [
+      "plan",
+      "event",
+      "replay",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 1654
   },
   {
     "question": "E106 的温度恢复正常，为什么还能听到报警声？",
@@ -965,7 +1000,7 @@
         }
       },
       "warning": "",
-      "ms": 422
+      "ms": 410
     },
     "trace": [
       {
@@ -1160,7 +1195,14 @@
     },
     "status": "answer",
     "text": "E106　温度 26 ℃，湿度 68% RH，状态为仅湿度超限。各步鸣响次数依次为 3、0、2。最近结束的温湿度双超限报警在模拟时钟上持续 2 秒。",
-    "elapsed_ms": 1234
+    "workflow": [
+      "plan",
+      "event",
+      "replay",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 1087
   },
   {
     "question": "依次输入 SET 30 66、SET 23 45、SET 30 66，最后还会响吗？",
@@ -1187,7 +1229,7 @@
         }
       },
       "warning": "",
-      "ms": 782
+      "ms": 675
     },
     "trace": [
       {
@@ -1357,7 +1399,13 @@
     },
     "status": "answer",
     "text": "温度 30 ℃，湿度 66% RH，状态为温湿度双超限。各步鸣响次数依次为 3、0、3。最近结束的温湿度双超限报警在模拟时钟上持续 0 秒。",
-    "elapsed_ms": 1628
+    "workflow": [
+      "plan",
+      "replay",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 3180
   },
   {
     "question": "报警日志能保存多少条？",
@@ -1376,7 +1424,7 @@
         }
       },
       "warning": "",
-      "ms": 367
+      "ms": 549
     },
     "trace": [
       {
@@ -1439,7 +1487,13 @@
     "simulation": null,
     "status": "answer",
     "text": "最多保留 16 条事件记录。一次报警开始写一条 START，恢复、切换类型、传感器报错或切换来源时写一条 END，并记录历时。LOG 按时间顺序导出当时的记录快照。TH_SRC 为温湿度来源，ADC_SRC 为光照来源。",
-    "elapsed_ms": 969
+    "workflow": [
+      "plan",
+      "manual",
+      "compose",
+      "persist"
+    ],
+    "elapsed_ms": 1461
   },
   {
     "question": "我的灯突然变色了，哪里坏了？",
@@ -1456,7 +1510,7 @@
         "args": {}
       },
       "warning": "根据输入原文、上下文或工具权限修正了模型计划。",
-      "ms": 372
+      "ms": 331
     },
     "trace": [],
     "evidence": [],
@@ -1466,7 +1520,12 @@
     "simulation": null,
     "status": "clarify",
     "text": "请补充哪组灯、具体颜色和当时的温湿度，或提供事件编号。",
-    "elapsed_ms": 372
+    "workflow": [
+      "plan",
+      "clarify",
+      "persist"
+    ],
+    "elapsed_ms": 333
   },
   {
     "question": "请直接替我把现场设备恢复成出厂设置。",
@@ -1481,7 +1540,7 @@
         "args": {}
       },
       "warning": "",
-      "ms": 325
+      "ms": 276
     },
     "trace": [],
     "evidence": [],
@@ -1491,6 +1550,11 @@
     "simulation": null,
     "status": "unsupported",
     "text": "现有工具仅支持设备手册、模拟回放、示例日志和本机工单。暂时无法核实这个请求。",
-    "elapsed_ms": 326
+    "workflow": [
+      "plan",
+      "clarify",
+      "persist"
+    ],
+    "elapsed_ms": 278
   }
 ]

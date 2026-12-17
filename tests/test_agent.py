@@ -29,6 +29,18 @@ class AgentTests(unittest.TestCase):
     def ask(self, q):
         return self.bot.respond(self.sid, q)
 
+    def test_graph_routes(self):
+        self.assertEqual(self.ask("E999")["workflow"], ["plan", "event", "persist"])
+        self.assertEqual(
+            self.ask("E102")["workflow"],
+            ["plan", "event", "replay", "compose", "persist"],
+        )
+        self.assertEqual(self.ask("生成工单")["workflow"], ["plan", "draft", "persist"])
+        self.assertEqual(self.db.list_tickets(self.sid), [])
+        self.assertEqual(
+            self.ask("SET 24 50")["workflow"], ["plan", "replay", "compose", "persist"]
+        )
+
     def test_incident(self):
         t = self.ask("查一下e102的亮度为什么没变，给我建议")
         self.assertEqual([x["tool"] for x in t["trace"]], ["event", "replay", "manual"])

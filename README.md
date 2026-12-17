@@ -17,6 +17,31 @@ Python · FastAPI · SQLite · Qwen3 4B · llama.cpp · Function Calling · BGE 
 
 在线排障页面回放的是本机实测记录，支持交互查看每一步，浏览器不会运行 Qwen。任意问题、追加指令、会话恢复及持久工单需要本地服务。6 条日志与评测题均为合成样例，系统不操作真实硬件，也不向外部系统派单。
 
+## LangGraph 工作流
+
+[工作流源码](tracebench/agent.py) · [分支测试](tests/test_agent.py) · [逐轮节点路径与模型输出](reports/agent.json)
+
+本机服务为每个 Agent 编译一次 StateGraph。每次调用使用独立状态，规划器核对上一轮上下文和参数后选择分支。可在工具调用面板查看本轮路径。静态网页展示这次本机运行的回放。
+
+```mermaid
+flowchart LR
+  A[plan 规划与校验] --> B[event 查日志]
+  A --> C[replay 指令回放]
+  A --> D[manual 手册问答]
+  A --> E[clarify 追问或拒答]
+  A --> F[draft 复用上次诊断]
+  B -->|有记录| C
+  B -->|编号无效| H[persist 保存本轮]
+  D -->|缺证据| H
+  D -->|有依据| G[compose 组织事实与建议]
+  C --> G
+  E --> H
+  F --> H
+  G --> H
+```
+
+例如 E102 走 plan → event → replay → compose → persist。E999 在日志查询后直接记录澄清信息，跳过模拟。工作流可保存草稿，只有图外独立的确认接口能创建工单。会话版本冲突由 SQLite 持久化层处理。
+
 ## 工具执行与评测
 
 模型通过原生工具调用提出一个动作。服务端用 Pydantic 校验参数，核对事件编号、原始指令、顺序及上一轮上下文。日志查询会触发模拟回放和手册检索。亮度、鸣响与时长由状态机计算，模型根据证据提出核对建议。建议校验失败时显示规则建议。模型没有确认工单的工具。
